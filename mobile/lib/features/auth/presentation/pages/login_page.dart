@@ -102,8 +102,9 @@ class _LoginPageState extends State<LoginPage> {
                     _pwdError = state.fieldErrors['password'];
                   });
                   if (state.fieldErrors.isEmpty) {
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(SnackBar(content: Text(state.message)));
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(SnackBar(content: Text(state.message)));
                   }
                 },
                 builder: (context, state) => AppButton(

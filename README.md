@@ -58,3 +58,22 @@ Les comptes de démonstration sont créés par `npm run seed` :
 | GET | `/health` | Public |
 
 Les exemples détaillés des requêtes sont dans [api/requests.http](api/requests.http). Le seed crée les comptes de démonstration de façon idempotente et ne supprime pas les données existantes.
+
+## Application mobile Flutter
+
+Le projet frontend se trouve dans [`mobile/`](mobile/).
+
+```bash
+cd mobile
+flutter pub get
+flutter run --dart-define=API_BASE_URL=https://campuseats-nkv4.onrender.com
+```
+
+Pour produire l’APK release :
+
+```bash
+cd mobile
+flutter build apk --release --dart-define=API_BASE_URL=https://campuseats-nkv4.onrender.com
+```
+
+APK généré : [`mobile/build/app/outputs/flutter-apk/app-release.apk`](mobile/build/app/outputs/flutter-apk/app-release.apk).

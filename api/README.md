@@ -28,6 +28,42 @@ Le seed est idempotent et n’efface pas les données existantes. Il crée les c
 
 `MONGO_URI`, les deux secrets JWT et les durées des jetons sont validés au démarrage. Ne versionnez jamais `.env` ni une clé Firebase.
 
+### Créer le premier administrateur dans la base en ligne
+
+Ne lancez pas `npm run seed` contre la base de production : ce seed crée plusieurs
+comptes de démonstration et du contenu de test. Pour créer uniquement un admin,
+utilisez la commande dédiée depuis un poste autorisé à accéder à MongoDB Atlas.
+Récupérez `MONGO_URI` dans les paramètres privés Render/Atlas; ne le partagez
+pas dans une conversation et ne le commitez jamais.
+
+Dans PowerShell, après `npm ci`, collez la commande URI dans l’invite masquée,
+choisissez un mot de passe unique d’au moins 12 caractères avec majuscule,
+minuscule, chiffre et symbole, puis exécutez :
+
+```powershell
+$secureUri = Read-Host "URI MongoDB de production" -AsSecureString
+$uriPtr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secureUri)
+try { $env:MONGO_URI = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($uriPtr) }
+finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($uriPtr) }
+$env:BOOTSTRAP_ADMIN_EMAIL = Read-Host "Email administrateur"
+$env:BOOTSTRAP_ADMIN_FULL_NAME = Read-Host "Nom complet"
+$securePassword = Read-Host "Mot de passe administrateur" -AsSecureString
+$passwordPtr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($securePassword)
+try { $env:BOOTSTRAP_ADMIN_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($passwordPtr) }
+finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($passwordPtr) }
+$env:BOOTSTRAP_ADMIN_CONFIRM = "CREATE_ONE_ADMIN"
+try { npm run bootstrap:admin }
+finally {
+  Remove-Item Env:MONGO_URI, Env:BOOTSTRAP_ADMIN_EMAIL, Env:BOOTSTRAP_ADMIN_FULL_NAME, Env:BOOTSTRAP_ADMIN_PASSWORD, Env:BOOTSTRAP_ADMIN_CONFIRM
+}
+```
+
+Cette opération crée un unique compte actif avec rôle `admin`; elle ne modifie
+jamais un utilisateur existant. Si l’email existe déjà, la commande s’arrête.
+Une fois l’opération terminée, connectez-vous dans le frontend avec l’email
+choisi et le mot de passe saisi à l’invite. Conservez ces identifiants en lieu
+sûr.
+
 ## Endpoints
 
 Toutes les réponses d’erreur métier suivent `{ "success": false, "error": { "code", "message", "details" } }`. Les corps, paramètres et filtres de requête sont validés par Zod ; les clés inconnues sont supprimées. Les listes sont paginées (`page`, `limit`, maximum 50).
@@ -69,4 +105,4 @@ Les tests d’intégration de concurrence et d’authentification utilisent des 
 
 ## Documentation de requêtes
 
-Les exemples du client REST VS Code se trouvent dans [`requests.http`](./requests.http).
+La documentation détaillée des routes, paramètres, rôles et corps JSON se trouve dans [`API.md`](./API.md). Les exemples du client REST VS Code se trouvent dans [`requests.http`](./requests.http).

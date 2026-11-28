@@ -48,8 +48,9 @@ void main() {
   blocTest<TimeSlotsBloc, TimeSlotsState>(
     'affiche un état vide',
     build: () {
-      when(() => repository.getTimeSlots('2026-11-26'))
-          .thenAnswer((_) async => (value: <TimeSlot>[], failure: null));
+      when(
+        () => repository.getTimeSlots('2026-11-26'),
+      ).thenAnswer((_) async => (value: <TimeSlot>[], failure: null));
       return bloc;
     },
     act: (bloc) => bloc.add(const TimeSlotsRequested('2026-11-26')),

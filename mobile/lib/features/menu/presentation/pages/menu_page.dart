@@ -171,7 +171,8 @@ class _MenuPageState extends State<MenuPage> {
                         return StateMessage(
                           icon: Icons.wifi_off_rounded,
                           title: 'Vous êtes hors ligne',
-                          message: 'Aucun menu en cache n’est disponible pour cette date.',
+                          message:
+                              'Aucun menu en cache n’est disponible pour cette date.',
                           primaryLabel: 'Réessayer',
                           onPrimary: () =>
                               _menuBloc.add(MenuRefreshRequested(_date)),
@@ -187,7 +188,8 @@ class _MenuPageState extends State<MenuPage> {
                       return const StateView(
                         isEmpty: true,
                         emptyTitle: 'Aucun plat pour cette date',
-                        emptyMessage: 'Aucun menu n’a été publié pour le jour sélectionné.',
+                        emptyMessage:
+                            'Aucun menu n’a été publié pour le jour sélectionné.',
                       );
                     }
                     if (state is MenuContent) {

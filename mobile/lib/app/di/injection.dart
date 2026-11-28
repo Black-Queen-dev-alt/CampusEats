@@ -29,6 +29,10 @@ import 'package:campus_eats_mobile/features/menu/data/menu_repository_impl.dart'
 import 'package:campus_eats_mobile/features/menu/domain/get_menu.dart';
 import 'package:campus_eats_mobile/features/menu/domain/menu_repository.dart';
 import 'package:campus_eats_mobile/features/menu/presentation/bloc/menu_bloc.dart';
+import 'package:campus_eats_mobile/features/kitchen/data/kitchen_remote_data_source.dart';
+import 'package:campus_eats_mobile/features/kitchen/presentation/bloc/kitchen_orders_bloc.dart';
+import 'package:campus_eats_mobile/features/admin/data/admin_remote_data_source.dart';
+import 'package:campus_eats_mobile/features/admin/presentation/bloc/admin_catalog_bloc.dart';
 
 final getIt = GetIt.instance;
 
@@ -138,4 +142,17 @@ void setupDependencies() {
   getIt.registerLazySingleton<GetMenu>(() => GetMenu(getIt<MenuRepository>()));
   getIt.registerFactory<MenuBloc>(() => MenuBloc(getMenu: getIt<GetMenu>()));
   getIt.registerLazySingleton<CartCubit>(CartCubit.new);
+
+  getIt.registerLazySingleton<KitchenRemoteDataSource>(
+    () => KitchenRemoteDataSource(getIt<ApiClient>()),
+  );
+  getIt.registerLazySingleton<KitchenOrdersBloc>(
+    () => KitchenOrdersBloc(getIt<KitchenRemoteDataSource>()),
+  );
+  getIt.registerLazySingleton<AdminRemoteDataSource>(
+    () => AdminRemoteDataSource(getIt<ApiClient>()),
+  );
+  getIt.registerLazySingleton<AdminCatalogBloc>(
+    () => AdminCatalogBloc(getIt<AdminRemoteDataSource>()),
+  );
 }

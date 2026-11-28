@@ -48,8 +48,9 @@ void main() {
         (_) async =>
             (menu: _menu, cachedAt: DateTime(2026, 11, 25), failure: null),
       );
-      when(() => repository.getMenu('2026-11-26'))
-          .thenAnswer((_) async => (menu: _menu, failure: null));
+      when(
+        () => repository.getMenu('2026-11-26'),
+      ).thenAnswer((_) async => (menu: _menu, failure: null));
       return bloc;
     },
     act: (bloc) => bloc.add(const MenuRequested('2026-11-26')),
@@ -91,10 +92,12 @@ void main() {
   blocTest<MenuBloc, MenuState>(
     'représente une date sans menu comme un état vide',
     build: () {
-      when(() => repository.getCachedMenu('2026-11-26'))
-          .thenAnswer((_) async => (menu: null, cachedAt: null, failure: null));
-      when(() => repository.getMenu('2026-11-26'))
-          .thenAnswer((_) async => (menu: null, failure: null));
+      when(
+        () => repository.getCachedMenu('2026-11-26'),
+      ).thenAnswer((_) async => (menu: null, cachedAt: null, failure: null));
+      when(
+        () => repository.getMenu('2026-11-26'),
+      ).thenAnswer((_) async => (menu: null, failure: null));
       return bloc;
     },
     act: (bloc) => bloc.add(const MenuRequested('2026-11-26')),

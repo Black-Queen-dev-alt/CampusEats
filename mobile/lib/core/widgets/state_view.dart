@@ -67,7 +67,8 @@ class StateView extends StatelessWidget {
         icon: Icons.error_outline_rounded,
         iconColor: AppColors.error,
         title: 'Une erreur est survenue',
-        message: failure?.message ??
+        message:
+            failure?.message ??
             errorMessage ??
             'Impossible de charger les données. Veuillez réessayer.',
         primaryLabel: onRetry == null ? null : 'Réessayer',

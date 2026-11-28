@@ -39,6 +39,11 @@ class NotificationService {
 
     final messaging = FirebaseMessaging.instance;
 
+    // Notification reçue pendant que l'application est au premier plan.
+    _subscriptions.add(
+      FirebaseMessaging.onMessage.listen(_onForegroundNotification),
+    );
+
     // Notification touchée alors que l'app tournait en arrière-plan.
     _subscriptions.add(
       FirebaseMessaging.onMessageOpenedApp.listen(_onNotificationTapped),
@@ -84,6 +89,15 @@ class NotificationService {
     } else {
       _pendingRoute = route; // ouverte dès que la session est restaurée
     }
+  }
+
+  void _onForegroundNotification(RemoteMessage message) {
+    final orderId = message.data['orderId'];
+    if (orderId is! String || orderId.isEmpty) {
+      debugPrint('Notification FCM reçue au premier plan');
+      return;
+    }
+    debugPrint('Notification de la commande $orderId reçue au premier plan');
   }
 
   Future<void> dispose() async {

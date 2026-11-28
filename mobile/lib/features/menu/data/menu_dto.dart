@@ -24,9 +24,9 @@ class MenuDto {
       dishes: rawItems
           .whereType<Map>()
           .map(
-            (item) =>
-                DishDto.fromMenuItem(Map<String, dynamic>.from(item))
-                    .toDomain(),
+            (item) => DishDto.fromMenuItem(
+              Map<String, dynamic>.from(item),
+            ).toDomain(),
           )
           .toList(),
     );

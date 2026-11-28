@@ -11,6 +11,7 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "seed": "tsx src/database/seed.ts",
+    "bootstrap:admin": "tsx src/database/bootstrap-admin.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "tsc --noEmit"

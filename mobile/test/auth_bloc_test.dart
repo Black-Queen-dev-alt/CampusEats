@@ -66,8 +66,9 @@ void main() {
       setUp: () {
         when(() => storage.readAccessToken()).thenAnswer((_) async => 'a');
         when(() => storage.readRefreshToken()).thenAnswer((_) async => 'r');
-        when(() => repository.me())
-            .thenAnswer((_) async => throw const UnauthorizedFailure());
+        when(
+          () => repository.me(),
+        ).thenAnswer((_) async => throw const UnauthorizedFailure());
       },
       build: build,
       act: (bloc) => bloc.add(const AppStarted()),
@@ -177,8 +178,9 @@ void main() {
       'efface la session même si le serveur est injoignable',
       setUp: () {
         when(() => storage.readRefreshToken()).thenAnswer((_) async => 'r');
-        when(() => repository.logout(any()))
-            .thenAnswer((_) async => throw const NetworkFailure());
+        when(
+          () => repository.logout(any()),
+        ).thenAnswer((_) async => throw const NetworkFailure());
       },
       build: build,
       act: (bloc) => bloc.add(const LogoutRequested()),

@@ -11,8 +11,10 @@ class SecureTokenStorage {
   Future<String?> readAccessToken() => _storage.read(key: _accessKey);
   Future<String?> readRefreshToken() => _storage.read(key: _refreshKey);
 
-  Future<void> saveAccessToken(String token) => _storage.write(key: _accessKey, value: token);
-  Future<void> saveRefreshToken(String token) => _storage.write(key: _refreshKey, value: token);
+  Future<void> saveAccessToken(String token) =>
+      _storage.write(key: _accessKey, value: token);
+  Future<void> saveRefreshToken(String token) =>
+      _storage.write(key: _refreshKey, value: token);
 
   Future<void> clearAll() async {
     await _storage.delete(key: _accessKey);
