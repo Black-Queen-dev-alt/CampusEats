@@ -19,7 +19,7 @@ void main() {
         {
           'dishId': 'dish-1',
           'dishName': 'Riz',
-          'unitPriceInCents': 1250,
+          'unitPriceInFcfa': 1250,
           'quantity': 2,
         },
       ],
@@ -58,6 +58,6 @@ void main() {
     }).toDomain();
 
     expect(order.status, OrderStatus.collected);
-    expect(order.status.label, 'Retirée');
+    expect(order.status.label, 'Retir\u00e9e');
   });
 }

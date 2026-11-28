@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+﻿import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import request from 'supertest';
 import mongoose from 'mongoose';
 import { app } from '../src/app';
@@ -15,7 +15,7 @@ const dateInDays = (days: number) =>
 const menuTestDate = dateInDays(30 + Math.floor(Math.random() * 365));
 const slotTestDate = dateInDays(30 + Math.floor(Math.random() * 365));
 
-describe('Tests Développeur 2 : Catalogue & Menus du Jour (Vitest)', () => {
+describe('Tests DÃ©veloppeur 2 : Catalogue & Menus du Jour (Vitest)', () => {
   let adminToken: string;
   let studentToken: string;
   let createdDishId: string;
@@ -29,7 +29,7 @@ describe('Tests Développeur 2 : Catalogue & Menus du Jour (Vitest)', () => {
       await mongoose.connect(env.MONGO_URI);
     }
 
-    // Création de 2 utilisateurs réels en base pour passer le middleware authenticate
+    // CrÃ©ation de 2 utilisateurs rÃ©els en base pour passer le middleware authenticate
     const adminUser = await User.create({
       email: `admin_test_${Date.now()}@campuseats.univ.edu`,
       password: 'dummy_hashed_password',
@@ -68,14 +68,14 @@ describe('Tests Développeur 2 : Catalogue & Menus du Jour (Vitest)', () => {
     if (createdUserIds.length) await User.deleteMany({ _id: { $in: createdUserIds } });
   });
 
-  it('GET/PATCH /me : protège le profil et ne permet pas de modifier son rôle', async () => {
+  it('GET/PATCH /me : protÃ¨ge le profil et ne permet pas de modifier son rÃ´le', async () => {
     const profile = await request(app)
       .patch('/me')
       .set('Authorization', `Bearer ${studentToken}`)
-      .send({ fullName: 'Étudiant Modifié', role: 'admin' });
+      .send({ fullName: 'Ã‰tudiant ModifiÃ©', role: 'admin' });
 
     expect(profile.status).toBe(200);
-    expect(profile.body.data.fullName).toBe('Étudiant Modifié');
+    expect(profile.body.data.fullName).toBe('Ã‰tudiant ModifiÃ©');
     expect(profile.body.data.role).toBe('etudiant');
 
     const forbiddenAdminAction = await request(app)
@@ -92,14 +92,14 @@ describe('Tests Développeur 2 : Catalogue & Menus du Jour (Vitest)', () => {
 
   // --- MODULE DISHES ---
 
-  it('POST /dishes : doit permettre à l\'admin d\'ajouter un plat au catalogue (201)', async () => {
+  it('POST /dishes : doit permettre Ã  l\'admin d\'ajouter un plat au catalogue (201)', async () => {
     const res = await request(app)
       .post('/dishes')
       .set('Authorization', `Bearer ${adminToken}`)
       .send({
         name: `Riz Test ${Date.now()}`,
         description: 'Plat de test pour le restaurant universitaire',
-        priceInCents: 1500, // RG09: entier strict
+        priceInFcfa: 1500, // RG09: entier strict
         category: 'plat',
         allergens: ['celeri'],
         isVegetarian: false,
@@ -109,20 +109,20 @@ describe('Tests Développeur 2 : Catalogue & Menus du Jour (Vitest)', () => {
     expect(res.status).toBe(201);
     expect(res.body.success).toBe(true);
     expect(res.body.data).toHaveProperty('id');
-    expect(res.body.data.priceInCents).toBe(1500);
+    expect(res.body.data.priceInFcfa).toBe(1500);
     expect(res.body.data).not.toHaveProperty('role');
 
     createdDishId = res.body.data.id;
   });
 
-  it('POST /dishes : doit rejeter un étudiant avec 403 Forbidden (Règle RG11)', async () => {
+  it('POST /dishes : doit rejeter un Ã©tudiant avec 403 Forbidden (RÃ¨gle RG11)', async () => {
     const res = await request(app)
       .post('/dishes')
       .set('Authorization', `Bearer ${studentToken}`)
       .send({
         name: 'Plat Interdit',
-        description: 'Non autorisé pour un étudiant',
-        priceInCents: 1000,
+        description: 'Non autorisÃ© pour un Ã©tudiant',
+        priceInFcfa: 1000,
         category: 'plat',
       });
 
@@ -130,7 +130,7 @@ describe('Tests Développeur 2 : Catalogue & Menus du Jour (Vitest)', () => {
     expect(res.body.success).toBe(false);
   });
 
-  it('GET /dishes : doit retourner le catalogue paginé aux utilisateurs connectés (200)', async () => {
+  it('GET /dishes : doit retourner le catalogue paginÃ© aux utilisateurs connectÃ©s (200)', async () => {
     const res = await request(app)
       .get('/dishes?page=1&limit=10')
       .set('Authorization', `Bearer ${studentToken}`);
@@ -143,7 +143,7 @@ describe('Tests Développeur 2 : Catalogue & Menus du Jour (Vitest)', () => {
 
   // --- MODULE MENUS ---
 
-  it('POST /menus : doit permettre à l\'admin de publier un menu quotidien (201)', async () => {
+  it('POST /menus : doit permettre Ã  l\'admin de publier un menu quotidien (201)', async () => {
     const res = await request(app)
       .post('/menus')
       .set('Authorization', `Bearer ${adminToken}`)
@@ -165,7 +165,7 @@ describe('Tests Développeur 2 : Catalogue & Menus du Jour (Vitest)', () => {
     createdMenuId = res.body.data.id;
   });
 
-  it('les opérations admin des menus et créneaux refusent les étudiants, et les appareils exigent un jeton FCM valide', async () => {
+  it('les opÃ©rations admin des menus et crÃ©neaux refusent les Ã©tudiants, et les appareils exigent un jeton FCM valide', async () => {
     const forbiddenMenu = await request(app)
       .post('/menus')
       .set('Authorization', `Bearer ${studentToken}`)
@@ -222,12 +222,12 @@ describe('Tests Développeur 2 : Catalogue & Menus du Jour (Vitest)', () => {
     expect(device.body.success).toBe(true);
   });
 
-  it('POST /menus : doit interdire les doublons de date avec 409 Conflict (Règle Section 8)', async () => {
+  it('POST /menus : doit interdire les doublons de date avec 409 Conflict (RÃ¨gle Section 8)', async () => {
     const res = await request(app)
       .post('/menus')
       .set('Authorization', `Bearer ${adminToken}`)
       .send({
-        date: menuTestDate, // Même date !
+        date: menuTestDate, // MÃªme date !
         items: [{ dishId: createdDishId, isAvailable: true }],
       });
 
@@ -236,7 +236,7 @@ describe('Tests Développeur 2 : Catalogue & Menus du Jour (Vitest)', () => {
     expect(res.body.error.code).toBe('MENU_ALREADY_EXISTS');
   });
 
-  it('GET /menus : doit retourner le menu avec les détails populés du plat (200)', async () => {
+  it('GET /menus : doit retourner le menu avec les dÃ©tails populÃ©s du plat (200)', async () => {
     const res = await request(app)
       .get(`/menus?date=${menuTestDate}`)
       .set('Authorization', `Bearer ${studentToken}`);

@@ -1,5 +1,6 @@
 // Composition root : le seul endroit où l'on assemble les dépendances.
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:campus_eats_mobile/core/network/api_client.dart';
 import 'package:campus_eats_mobile/core/notifications/device_repository.dart';
@@ -10,6 +11,7 @@ import 'package:campus_eats_mobile/core/storage/secure_token_storage.dart';
 import 'package:campus_eats_mobile/features/auth/data/auth_repository.dart';
 import 'package:campus_eats_mobile/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:campus_eats_mobile/features/time_slots/data/time_slot_remote_data_source.dart';
+
 import 'package:campus_eats_mobile/features/time_slots/data/time_slot_repository_impl.dart';
 import 'package:campus_eats_mobile/features/time_slots/domain/get_time_slots.dart';
 import 'package:campus_eats_mobile/features/time_slots/domain/time_slot_repository.dart';
@@ -31,21 +33,36 @@ import 'package:campus_eats_mobile/features/menu/domain/menu_repository.dart';
 import 'package:campus_eats_mobile/features/menu/presentation/bloc/menu_bloc.dart';
 import 'package:campus_eats_mobile/features/kitchen/data/kitchen_remote_data_source.dart';
 import 'package:campus_eats_mobile/features/kitchen/presentation/bloc/kitchen_orders_bloc.dart';
+import 'package:campus_eats_mobile/features/admin/data/staff_remote_data_source.dart';
+import 'package:campus_eats_mobile/features/admin/presentation/bloc/staff_bloc.dart';
 import 'package:campus_eats_mobile/features/admin/data/admin_remote_data_source.dart';
 import 'package:campus_eats_mobile/features/admin/presentation/bloc/admin_catalog_bloc.dart';
+import 'package:campus_eats_mobile/features/admin/domain/dashboard_repository.dart';
+import 'package:campus_eats_mobile/features/admin/data/dashboard_repository_impl.dart';
+import 'package:campus_eats_mobile/features/admin/presentation/bloc/dashboard_cubit.dart';
 
 final getIt = GetIt.instance;
 
 /// URL de l'API, injectée au lancement :
 ///   flutter run --dart-define=API_BASE_URL=http://192.168.1.20:3000
-/// Valeur par défaut : l'émulateur Android voit le PC sur 10.0.2.2.
-const String _apiBaseUrl = String.fromEnvironment(
-  'API_BASE_URL',
-  defaultValue: 'http://10.0.2.2:3000',
-);
+/// Par défaut : localhost sur le Web, 10.0.2.2 sur l'émulateur Android.
+const String _apiBaseUrlOverride = String.fromEnvironment('API_BASE_URL');
+
+String get _apiBaseUrl {
+  if (_apiBaseUrlOverride.isNotEmpty) return _apiBaseUrlOverride;
+  return kIsWeb ? 'http://localhost:3000' : 'http://10.0.2.2:3000';
+}
 
 void setupDependencies() {
   if (getIt.isRegistered<AuthBloc>()) return; // évite un double appel
+  // Tableau de bord administrateur.
+  getIt.registerLazySingleton<DashboardRepository>(
+    () => DashboardRepositoryImpl(getIt<AdminRemoteDataSource>()),
+  );
+
+  getIt.registerLazySingleton<DashboardCubit>(
+    () => DashboardCubit(getIt<DashboardRepository>()),
+  );
 
   final options = BaseOptions(
     baseUrl: _apiBaseUrl,
@@ -154,5 +171,12 @@ void setupDependencies() {
   );
   getIt.registerLazySingleton<AdminCatalogBloc>(
     () => AdminCatalogBloc(getIt<AdminRemoteDataSource>()),
+  );
+  getIt.registerLazySingleton<StaffRemoteDataSource>(
+    () => StaffRemoteDataSource(getIt<ApiClient>()),
+  );
+
+  getIt.registerFactory<StaffBloc>(
+    () => StaffBloc(getIt<StaffRemoteDataSource>()),
   );
 }

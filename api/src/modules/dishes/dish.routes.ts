@@ -9,6 +9,7 @@ import {
   listDishesQuerySchema,
   updateDishSchema,
 } from './dish.schema';
+import { parseDishImage } from './dish-image-upload';
 
 export const dishRoutes = Router();
 
@@ -17,6 +18,13 @@ dishRoutes.get('/', authenticate, validateQuery(listDishesQuerySchema), DishCont
 dishRoutes.get('/:id', authenticate, validateParams(dishIdParamsSchema), DishController.getById);
 
 // 2. Gestion du catalogue (Réservé strictement à l'Administrateur - Règle RG11)
+dishRoutes.post(
+  '/image',
+  authenticate,
+  authorize('admin'),
+  parseDishImage,
+  DishController.uploadImage,
+);
 dishRoutes.post('/', authenticate, authorize('admin'), validate(createDishSchema), DishController.create);
 dishRoutes.patch(
   '/:id',

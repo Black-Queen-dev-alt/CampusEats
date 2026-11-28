@@ -21,10 +21,11 @@ const _menu = DailyMenu(
       id: 'dish-1',
       name: 'Riz',
       description: 'Plat du jour',
-      priceInCents: 1250,
+      priceInFcfa: 1250,
       category: 'plat',
       allergens: [],
       isVegetarian: false,
+      isActive: true,
       isAvailable: true,
     ),
   ],
@@ -42,7 +43,7 @@ void main() {
   tearDown(() => bloc.close());
 
   blocTest<MenuBloc, MenuState>(
-    'affiche le cache immédiatement puis les données actualisées',
+    'affiche le cache immÃ©diatement puis les donnÃ©es actualisÃ©es',
     build: () {
       when(() => repository.getCachedMenu('2026-11-26')).thenAnswer(
         (_) async =>
@@ -70,7 +71,7 @@ void main() {
   );
 
   blocTest<MenuBloc, MenuState>(
-    'garde le dernier menu quand le réseau est indisponible',
+    'garde le dernier menu quand le rÃ©seau est indisponible',
     build: () {
       when(() => repository.getCachedMenu('2026-11-26')).thenAnswer(
         (_) async =>
@@ -90,7 +91,7 @@ void main() {
   );
 
   blocTest<MenuBloc, MenuState>(
-    'représente une date sans menu comme un état vide',
+    'reprÃ©sente une date sans menu comme un Ã©tat vide',
     build: () {
       when(
         () => repository.getCachedMenu('2026-11-26'),
@@ -117,16 +118,17 @@ void main() {
             'id': 'dish-1',
             'name': 'Riz',
             'description': 'Plat du jour',
-            'priceInCents': 1250,
+            'priceInFcfa': 1250,
             'category': 'plat',
             'allergens': ['arachides'],
             'isVegetarian': false,
+            'isActive': true,
           },
         },
       ],
     }).toDomain();
 
-    expect(menu.dishes.single.priceInCents, 1250);
+    expect(menu.dishes.single.priceInFcfa, 1250);
     expect(menu.dishes.single.allergens, ['arachides']);
     expect(menu.dishes.single.dailyStockLimit, 8);
     expect(menu.dishes.single.dailyStockUsed, 2);

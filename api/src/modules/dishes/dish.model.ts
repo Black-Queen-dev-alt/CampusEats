@@ -1,11 +1,11 @@
-import mongoose, { Schema, Document, Types } from 'mongoose';
+import mongoose, { Schema, Document } from 'mongoose';
 
 export type DishCategory = 'entree' | 'plat' | 'dessert' | 'boisson';
 
 export interface IDish extends Document {
   name: string;
   description: string;
-  priceInCents: number; // RG09: Montants stockés en entiers
+  priceInFcfa: number;
   category: DishCategory;
   photoUrl?: string;
   allergens: string[];
@@ -28,13 +28,13 @@ const DishSchema = new Schema<IDish>(
       required: true,
       trim: true,
     },
-    priceInCents: {
+    priceInFcfa: {
       type: Number,
       required: true,
       min: 0,
       validate: {
         validator: Number.isInteger,
-        message: 'Le prix doit être un entier strict en centimes',
+        message: 'Le prix doit être un nombre entier en FCFA',
       },
     },
     category: {
@@ -73,7 +73,7 @@ const DishSchema = new Schema<IDish>(
         return ret;
       },
     },
-  }
+  },
 );
 
 DishSchema.index({ category: 1, isActive: 1 });

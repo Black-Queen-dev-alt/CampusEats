@@ -35,11 +35,11 @@ class OrderDto {
           name: '${map['dishName'] ?? map['name'] ?? dish['name'] ?? 'Plat'}',
           quantity: readInt(map['quantity'] ?? 1),
           unitPrice: readInt(
-            map['unitPriceInCents'] ??
+            map['unitPriceInFcfa'] ??
                 map['unitPrice'] ??
                 map['price'] ??
                 map['snapshotPrice'] ??
-                dish['priceInCents'],
+                dish['priceInFcfa'],
           ),
         ),
       );
@@ -71,7 +71,7 @@ class OrderDto {
       timeSlotId: slotId,
       timeSlotLabel: slotLabel.isEmpty ? 'Créneau de retrait' : slotLabel,
       items: items,
-      total: readInt(json['total'] ?? json['totalInCents'], computedTotal),
+      total: readInt(json['total'] ?? json['totalInFcfa'], computedTotal),
       status: status,
       cancellationDeadline: deadline,
       qrValue: json['qrCode'] is String

@@ -65,7 +65,7 @@ export const OrderService = {
       _id: { $in: [...quantitiesByDish.values()].map(({ dishId }) => dishId) },
       isActive: true,
     })
-      .select('_id name priceInCents')
+      .select('_id name priceInFcfa')
       .lean();
     if (dishes.length !== quantitiesByDish.size) {
       throw AppError.unprocessable('Un ou plusieurs plats sont introuvables ou inactifs.');
@@ -89,7 +89,7 @@ export const OrderService = {
       return {
         ...line,
         dishName: dish.name,
-        unitPriceInCents: dish.priceInCents,
+        unitPriceInFcfa: dish.priceInFcfa,
       };
     });
 

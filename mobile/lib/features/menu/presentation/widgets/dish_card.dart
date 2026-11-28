@@ -55,7 +55,7 @@ class DishCard extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            formatPrice(dish.priceInCents),
+                            formatPrice(dish.priceInFcfa),
                             style: const TextStyle(fontWeight: FontWeight.w800),
                           ),
                         ),

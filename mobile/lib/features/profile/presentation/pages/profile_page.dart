@@ -28,7 +28,9 @@ String _initials(String name) {
 }
 
 class ProfilePage extends StatelessWidget {
-  const ProfilePage({super.key});
+  const ProfilePage({super.key, this.title = 'Mon profil'});
+
+  final String title;
 
   @override
   Widget build(BuildContext context) {
@@ -40,15 +42,16 @@ class ProfilePage extends StatelessWidget {
         repository: getIt<AuthRepository>(),
         authBloc: context.read<AuthBloc>(),
       ),
-      child: _ProfileView(user: authState.user),
+      child: _ProfileView(user: authState.user, title: title),
     );
   }
 }
 
 class _ProfileView extends StatefulWidget {
-  const _ProfileView({required this.user});
+  const _ProfileView({required this.user, required this.title});
 
   final User user;
+  final String title;
 
   @override
   State<_ProfileView> createState() => _ProfileViewState();
@@ -94,7 +97,7 @@ class _ProfileViewState extends State<_ProfileView> {
     final user = widget.user;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Mon profil')),
+      appBar: AppBar(title: Text(widget.title)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.l),

@@ -26,7 +26,7 @@ Le seed est idempotent et n’efface pas les données existantes. Il crée les c
 | Étudiant | `student@campuseats.univ.edu` | `Student1234!` |
 | Étudiant | `student2@campuseats.univ.edu` | `Student1234!` |
 
-`MONGO_URI`, les deux secrets JWT et les durées des jetons sont validés au démarrage. Ne versionnez jamais `.env` ni une clé Firebase.
+`MONGO_URI`, les deux secrets JWT et les durées des jetons sont validés au démarrage. Pour activer l’ajout de photos, renseignez aussi les trois variables `CLOUDINARY_*` avec les identifiants de votre compte Cloudinary. Ne versionnez jamais `.env`, ces identifiants ni une clé Firebase.
 
 ### Créer le premier administrateur dans la base en ligne
 
@@ -80,6 +80,7 @@ Toutes les réponses d’erreur métier suivent `{ "success": false, "error": { 
 | `GET` | `/dishes` | Authentifié, plats actifs ; recherche et filtres |
 | `GET` | `/dishes/:id` | Authentifié ; les plats inactifs sont réservés à l’admin |
 | `POST`, `PATCH` | `/dishes`, `/dishes/:id` | Admin |
+| `POST` | `/dishes/image` | Admin, téléverse une photo JPG/PNG/WEBP (5 Mo maximum) vers Cloudinary |
 | `GET` | `/menus?date=YYYY-MM-DD` | Authentifié ; menus non publiés visibles par le personnel et l’admin |
 | `POST`, `PATCH` | `/menus`, `/menus/:id` | Admin |
 | `GET` | `/time-slots?date=YYYY-MM-DD` | Authentifié |

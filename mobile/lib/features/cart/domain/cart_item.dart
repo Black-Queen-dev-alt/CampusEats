@@ -14,7 +14,7 @@ class CartItem extends Equatable {
   final String menuId;
   final String date;
 
-  int get subtotal => dish.priceInCents * quantity;
+  int get subtotal => dish.priceInFcfa * quantity;
   bool get canFulfill {
     if (!dish.isAvailable || !dish.hasStock) return false;
     final limit = dish.dailyStockLimit;

@@ -158,6 +158,7 @@ Au moins un champ est requis; le rôle ne peut pas être modifié ici.
 |---|---|---|---|
 | `GET` | `/dishes` | Authentifié | Lister les plats actifs, avec pagination et filtres |
 | `GET` | `/dishes/:id` | Authentifié | Lire un plat; les plats inactifs sont réservés aux admins |
+| `POST` | `/dishes/image` | Admin | Téléverser une photo JPG, PNG ou WEBP (5 Mo maximum) |
 | `POST` | `/dishes` | Admin | Créer un plat |
 | `PATCH` | `/dishes/:id` | Admin | Modifier un ou plusieurs champs |
 
@@ -170,6 +171,14 @@ Filtres disponibles sur `GET /dishes` :
 - `page`, `limit` : pagination
 
 Exemple : `GET /dishes?category=plat&isVegetarian=true&page=1&limit=20`
+
+### Téléverser une photo — `POST /dishes/image`
+
+Envoyer une requête `multipart/form-data` avec le fichier dans le champ `image`.
+La réponse contient `data.photoUrl`, à transmettre ensuite dans la création ou
+la modification du plat. Le téléversement nécessite les variables
+`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` et `CLOUDINARY_API_SECRET` dans
+la configuration du serveur.
 
 ### Créer un plat — `POST /dishes`
 

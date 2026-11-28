@@ -5,6 +5,7 @@ import 'package:campus_eats_mobile/app/di/injection.dart';
 import 'package:campus_eats_mobile/core/theme/app_spacing.dart';
 import 'package:campus_eats_mobile/core/widgets/state_view.dart';
 import 'package:campus_eats_mobile/features/orders/domain/order.dart';
+import 'package:campus_eats_mobile/features/menu/presentation/widgets/menu_formatters.dart';
 import 'package:campus_eats_mobile/features/orders/presentation/bloc/orders_bloc.dart';
 import 'package:campus_eats_mobile/features/orders/presentation/bloc/orders_event.dart';
 import 'package:campus_eats_mobile/features/orders/presentation/bloc/orders_state.dart';
@@ -58,7 +59,8 @@ class _OrdersPageState extends State<OrdersPage> {
                 failure: failure,
                 onRetry: () => _bloc.add(const OrdersRequested()),
                 emptyTitle: 'Aucune commande',
-                emptyMessage: 'Vous n’avez pas encore réservé de repas.',
+                emptyMessage:
+                    'Vous n\u2019avez pas encore r\u00e9serv\u00e9 de repas.',
                 emptyActionLabel: 'Voir le menu',
                 onEmptyAction: () => context.go('/menu'),
                 child: NotificationListener<ScrollNotification>(
@@ -86,7 +88,7 @@ class _OrdersPageState extends State<OrdersPage> {
                             padding: EdgeInsets.all(AppSpacing.m),
                             child: Center(
                               child: Text(
-                                'Fin de l’historique',
+                                'Fin de l\u2019historique',
                                 style: TextStyle(fontWeight: FontWeight.w600),
                               ),
                             ),
@@ -95,8 +97,7 @@ class _OrdersPageState extends State<OrdersPage> {
                         return const SizedBox.shrink();
                       }
                       final order = list[index];
-                      final total =
-                          '${(order.total / 100).toStringAsFixed(2).replaceAll('.', ',')} €';
+                      final total = formatPrice(order.total);
                       return Card(
                         child: ListTile(
                           minVerticalPadding: AppSpacing.m,
@@ -212,9 +213,6 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     _bloc = getIt<OrdersBloc>()..add(OrderDetailsRequested(widget.orderId));
   }
 
-  String _formatPrice(int centimes) =>
-      '${(centimes / 100).toStringAsFixed(2).replaceAll('.', ',')} €';
-
   @override
   Widget build(BuildContext context) {
     return BlocProvider.value(
@@ -273,13 +271,13 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                         ListTile(
                           title: Text(item.name),
                           subtitle: Text('Quantité : ${item.quantity}'),
-                          trailing: Text(_formatPrice(item.subtotal)),
+                          trailing: Text(formatPrice(item.subtotal)),
                         ),
                       const Divider(),
                       ListTile(
                         title: const Text('Total'),
                         trailing: Text(
-                          _formatPrice(order.total),
+                          formatPrice(order.total),
                           style: const TextStyle(fontWeight: FontWeight.w800),
                         ),
                       ),

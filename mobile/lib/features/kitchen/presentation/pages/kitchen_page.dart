@@ -13,7 +13,9 @@ import 'package:campus_eats_mobile/features/time_slots/presentation/bloc/time_sl
 import 'package:campus_eats_mobile/features/time_slots/presentation/bloc/time_slots_state.dart';
 
 class KitchenPage extends StatefulWidget {
-  const KitchenPage({super.key});
+  const KitchenPage({super.key, this.embedded = false});
+
+  final bool embedded;
 
   @override
   State<KitchenPage> createState() => _KitchenPageState();
@@ -22,17 +24,43 @@ class KitchenPage extends StatefulWidget {
 class _KitchenPageState extends State<KitchenPage> {
   late final TimeSlotsBloc _slotsBloc;
   late final KitchenOrdersBloc _ordersBloc;
+  late DateTime _selectedDate;
   String? _selectedSlotId;
+
+  String get _date =>
+      '${_selectedDate.year}-${_selectedDate.month.toString().padLeft(2, '0')}-${_selectedDate.day.toString().padLeft(2, '0')}';
 
   @override
   void initState() {
     super.initState();
     _slotsBloc = getIt<TimeSlotsBloc>();
     _ordersBloc = getIt<KitchenOrdersBloc>();
+    _selectedDate = DateTime.now();
+    _slotsBloc.add(TimeSlotsRequested(_date));
+    _ordersBloc.add(const KitchenStatusFilterChanged(null));
+  }
+
+  Future<void> _selectDate() async {
     final today = DateTime.now();
-    final date =
-        '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
-    _slotsBloc.add(TimeSlotsRequested(date));
+    final date = await showDatePicker(
+      context: context,
+      initialDate: _selectedDate,
+      firstDate: DateTime(today.year, today.month, today.day),
+      lastDate: DateTime(today.year, today.month, today.day + 6),
+    );
+    if (date == null || !mounted) return;
+    if (date.year == _selectedDate.year &&
+        date.month == _selectedDate.month &&
+        date.day == _selectedDate.day) {
+      return;
+    }
+
+    setState(() {
+      _selectedDate = DateTime(date.year, date.month, date.day);
+      _selectedSlotId = null;
+    });
+    _ordersBloc.add(const KitchenSlotChanged(null));
+    _slotsBloc.add(TimeSlotsRequested(_date));
   }
 
   @override
@@ -43,56 +71,106 @@ class _KitchenPageState extends State<KitchenPage> {
         BlocProvider.value(value: _ordersBloc),
       ],
       child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Cuisine'),
-          actions: const [LogoutButton()],
-        ),
+        appBar: widget.embedded
+            ? null
+            : AppBar(
+                title: const Text('Cuisine'),
+                actions: const [LogoutButton()],
+              ),
         body: Column(
           children: [
             Padding(
               padding: const EdgeInsets.all(AppSpacing.m),
-              child: BlocBuilder<TimeSlotsBloc, TimeSlotsState>(
-                builder: (context, state) {
-                  if (state is TimeSlotsLoaded) {
-                    if (_selectedSlotId == null && state.slots.isNotEmpty) {
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        if (!mounted) return;
-                        setState(() => _selectedSlotId = state.slots.first.id);
-                        _ordersBloc.add(
-                          KitchenSlotChanged(state.slots.first.id),
-                        );
-                      });
-                    }
-                    return DropdownButtonFormField<String>(
-                      initialValue: _selectedSlotId,
-                      decoration: const InputDecoration(
-                        labelText: 'Créneau',
-                        border: OutlineInputBorder(),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Commandes du ${_selectedDate.day.toString().padLeft(2, '0')}/${_selectedDate.month.toString().padLeft(2, '0')}/${_selectedDate.year}',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
                       ),
-                      items: state.slots
-                          .map(
-                            (slot) => DropdownMenuItem(
-                              value: slot.id,
-                              child: Text(
-                                '${slot.startTime} - ${slot.endTime}',
+                      TextButton.icon(
+                        onPressed: _selectDate,
+                        icon: const Icon(Icons.calendar_today_outlined),
+                        label: const Text('Changer'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.s),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: BlocBuilder<TimeSlotsBloc, TimeSlotsState>(
+                          builder: (context, state) {
+                            if (state is TimeSlotsLoaded &&
+                                state.date == _date) {
+                              if (_selectedSlotId == null &&
+                                  state.slots.isNotEmpty) {
+                                WidgetsBinding.instance.addPostFrameCallback((
+                                  _,
+                                ) {
+                                  if (!mounted) return;
+                                  setState(
+                                    () =>
+                                        _selectedSlotId = state.slots.first.id,
+                                  );
+                                  _ordersBloc.add(
+                                    KitchenSlotChanged(state.slots.first.id),
+                                  );
+                                });
+                              }
+                              return DropdownButtonFormField<String>(
+                                initialValue: _selectedSlotId,
+                                decoration: const InputDecoration(
+                                  labelText: 'Créneau',
+                                  border: OutlineInputBorder(),
+                                ),
+                                items: state.slots
+                                    .map(
+                                      (slot) => DropdownMenuItem(
+                                        value: slot.id,
+                                        child: Text(
+                                          '${slot.startTime} - ${slot.endTime}',
+                                        ),
+                                      ),
+                                    )
+                                    .toList(),
+                                onChanged: (value) {
+                                  setState(() => _selectedSlotId = value);
+                                  _ordersBloc.add(KitchenSlotChanged(value));
+                                },
+                              );
+                            }
+                            if (state is TimeSlotsLoaded) {
+                              return const LinearProgressIndicator();
+                            }
+                            if (state is TimeSlotsEmpty) {
+                              return const Text(
+                                'Aucun créneau pour cette date.',
+                              );
+                            }
+                            if (state is TimeSlotsFailure) {
+                              return Text(state.failure.message);
+                            }
+                            return const LinearProgressIndicator();
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.s),
+                      IconButton(
+                        tooltip: 'Actualiser les commandes',
+                        onPressed: _selectedSlotId == null
+                            ? null
+                            : () => _ordersBloc.add(
+                                const KitchenOrdersRequested(),
                               ),
-                            ),
-                          )
-                          .toList(),
-                      onChanged: (value) {
-                        setState(() => _selectedSlotId = value);
-                        _ordersBloc.add(KitchenSlotChanged(value));
-                      },
-                    );
-                  }
-                  if (state is TimeSlotsEmpty) {
-                    return const Text('Aucun créneau aujourd’hui.');
-                  }
-                  if (state is TimeSlotsFailure) {
-                    return Text(state.failure.message);
-                  }
-                  return const LinearProgressIndicator();
-                },
+                        icon: const Icon(Icons.refresh_rounded),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
             Padding(

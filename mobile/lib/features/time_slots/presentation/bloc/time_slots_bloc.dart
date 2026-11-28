@@ -28,7 +28,7 @@ class TimeSlotsBloc extends Bloc<TimeSlotsEvent, TimeSlotsState> {
     } else if (result.value.isEmpty) {
       emit(const TimeSlotsEmpty());
     } else {
-      emit(TimeSlotsLoaded(result.value));
+      emit(TimeSlotsLoaded(result.value, date: date));
     }
   }
 }

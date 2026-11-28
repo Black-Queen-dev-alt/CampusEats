@@ -1,17 +1,28 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart';
+
 import 'package:campus_eats_mobile/app/di/injection.dart';
 import 'package:campus_eats_mobile/core/theme/app_spacing.dart';
 import 'package:campus_eats_mobile/core/widgets/state_view.dart';
 import 'package:campus_eats_mobile/features/admin/presentation/bloc/admin_catalog_bloc.dart';
 import 'package:campus_eats_mobile/features/admin/presentation/bloc/admin_catalog_event.dart';
 import 'package:campus_eats_mobile/features/admin/presentation/bloc/admin_catalog_state.dart';
+import 'package:campus_eats_mobile/features/admin/presentation/pages/staff_tab.dart';
 import 'package:campus_eats_mobile/features/auth/presentation/widgets/logout_button.dart';
+import 'package:campus_eats_mobile/features/kitchen/presentation/pages/kitchen_page.dart';
+import 'package:campus_eats_mobile/features/menu/domain/daily_menu.dart';
 import 'package:campus_eats_mobile/features/menu/domain/dish.dart';
+import 'package:campus_eats_mobile/features/menu/presentation/widgets/menu_formatters.dart';
 import 'package:campus_eats_mobile/features/time_slots/domain/time_slot.dart';
+import 'package:campus_eats_mobile/core/errors/failure.dart';
 
 class AdminPage extends StatefulWidget {
-  const AdminPage({super.key});
+  const AdminPage({super.key, this.initialTabIndex = 0});
+
+  final int initialTabIndex;
 
   @override
   State<AdminPage> createState() => _AdminPageState();
@@ -26,11 +37,19 @@ class _AdminPageState extends State<AdminPage>
   @override
   void initState() {
     super.initState();
-    _tabs = TabController(length: 3, vsync: this);
+
+    final tabIndex = widget.initialTabIndex;
+    _tabs = TabController(
+      length: 5,
+      initialIndex: tabIndex >= 0 && tabIndex < 5 ? tabIndex : 0,
+      vsync: this,
+    );
     _bloc = getIt<AdminCatalogBloc>();
+
     final now = DateTime.now();
     _date =
         '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+
     _bloc.add(AdminCatalogRequested(_date));
   }
 
@@ -46,74 +65,100 @@ class _AdminPageState extends State<AdminPage>
       value: _bloc,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Administration'),
+          title: const Text('Gestion'),
           actions: const [LogoutButton()],
           bottom: TabBar(
             controller: _tabs,
+            isScrollable: true,
             tabs: const [
               Tab(text: 'Plats'),
               Tab(text: 'Menus'),
               Tab(text: 'Créneaux'),
+              Tab(text: 'Personnel'),
+              Tab(text: 'Commandes'),
             ],
           ),
         ),
         body: BlocConsumer<AdminCatalogBloc, AdminCatalogState>(
+          buildWhen: (_, state) => state is! AdminCatalogSuccess,
           listener: (context, state) {
             if (state is AdminCatalogFailure) {
               ScaffoldMessenger.of(
                 context,
               ).showSnackBar(SnackBar(content: Text(state.failure.message)));
+            } else if (state is AdminCatalogSuccess) {
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(state.message)));
             }
           },
           builder: (context, state) {
-            if (state is AdminCatalogLoading) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (state is AdminCatalogFailure) {
-              return StateView(
-                failure: state.failure,
-                onRetry: () => _bloc.add(AdminCatalogRequested(_date)),
-              );
-            }
             final dishes = state is AdminCatalogLoaded
                 ? state.dishes
                 : const <Dish>[];
+
             final slots = state is AdminCatalogLoaded
                 ? state.slots
                 : const <TimeSlot>[];
+            final menu = state is AdminCatalogLoaded ? state.menu : null;
+            final menuIsPublished = state is AdminCatalogLoaded
+                ? state.menuIsPublished
+                : true;
+
+            final catalogIsLoading = state is AdminCatalogLoading;
+            final catalogHasFailed = state is AdminCatalogFailure;
+
             return TabBarView(
               controller: _tabs,
               children: [
-                _DishesTab(
-                  dishes: dishes,
-                  onCreate: () => _showDishDialog(context),
-                  onEdit: (dish) => _showDishDialog(context, dish: dish),
-                ),
-                _MenuTab(
-                  date: _date,
-                  dishes: dishes,
-                  onSave: (items, published) => _bloc.add(
-                    MenuSaved({
-                      'date': _date,
-                      'items': items,
-                      'isPublished': published,
-                    }),
+                _buildCatalogTab(
+                  loading: catalogIsLoading,
+                  failed: catalogHasFailed,
+                  child: _DishesTab(
+                    dishes: dishes,
+                    onCreate: () => _showDishDialog(context),
+                    onEdit: (dish) => _showDishDialog(context, dish: dish),
                   ),
-                  onDateChanged: (value) {
-                    setState(() => _date = value);
-                    _bloc.add(AdminCatalogRequested(value));
-                  },
                 ),
-                _SlotsTab(
-                  date: _date,
-                  slots: slots,
-                  onCreate: () => _showSlotDialog(context),
-                  onEdit: (slot) => _showSlotDialog(context, slot: slot),
-                  onDateChanged: (value) {
-                    setState(() => _date = value);
-                    _bloc.add(AdminCatalogRequested(value));
-                  },
+                _buildCatalogTab(
+                  loading: catalogIsLoading,
+                  failed: catalogHasFailed,
+                  child: _MenuTab(
+                    date: _date,
+                    dishes: dishes,
+                    menu: menu,
+                    menuIsPublished: menuIsPublished,
+                    onSave: (menuId, items, published) {
+                      _bloc.add(
+                        MenuSaved({
+                          'date': _date,
+                          'items': items,
+                          'isPublished': published,
+                        }, id: menuId),
+                      );
+                    },
+                    onDateChanged: (value) {
+                      setState(() => _date = value);
+                      _bloc.add(AdminCatalogRequested(value));
+                    },
+                  ),
                 ),
+                _buildCatalogTab(
+                  loading: catalogIsLoading,
+                  failed: catalogHasFailed,
+                  child: _SlotsTab(
+                    date: _date,
+                    slots: slots,
+                    onCreate: () => _showSlotDialog(context),
+                    onEdit: (slot) => _showSlotDialog(context, slot: slot),
+                    onDateChanged: (value) {
+                      setState(() => _date = value);
+                      _bloc.add(AdminCatalogRequested(value));
+                    },
+                  ),
+                ),
+                const StaffTab(),
+                const KitchenPage(embedded: true),
               ],
             );
           },
@@ -122,15 +167,38 @@ class _AdminPageState extends State<AdminPage>
     );
   }
 
+  Widget _buildCatalogTab({
+    required bool loading,
+    required bool failed,
+    required Widget child,
+  }) {
+    if (loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (failed) {
+      return StateView(
+        failure: const ServerFailure('Impossible de charger le catalogue.'),
+        onRetry: () => _bloc.add(AdminCatalogRequested(_date)),
+      );
+    }
+
+    return child;
+  }
+
   Future<void> _showDishDialog(BuildContext context, {Dish? dish}) async {
     final name = TextEditingController(text: dish?.name ?? '');
     final description = TextEditingController(text: dish?.description ?? '');
     final price = TextEditingController(
-      text: dish == null ? '' : (dish.priceInCents / 100).toStringAsFixed(2),
+      text: dish == null ? '' : dish.priceInFcfa.toString(),
     );
+
     var category = dish?.category ?? 'plat';
-    var available = dish?.isAvailable ?? true;
+    var active = dish?.isActive ?? true;
     var vegetarian = dish?.isVegetarian ?? false;
+    XFile? selectedPhoto;
+    Uint8List? selectedPhotoBytes;
+
     final saved = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
@@ -151,10 +219,69 @@ class _AdminPageState extends State<AdminPage>
                 ),
                 TextField(
                   controller: price,
-                  decoration: const InputDecoration(labelText: 'Prix (€)'),
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
+                  decoration: const InputDecoration(labelText: 'Prix (FCFA)'),
+                  keyboardType: TextInputType.number,
+                ),
+                const SizedBox(height: AppSpacing.m),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'Photo du plat (facultative)',
+                    style: Theme.of(context).textTheme.titleSmall,
                   ),
+                ),
+                const SizedBox(height: AppSpacing.s),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusS),
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: 150,
+                    child: selectedPhotoBytes != null
+                        ? Image.memory(selectedPhotoBytes!, fit: BoxFit.cover)
+                        : dish?.photoUrl != null && dish!.photoUrl!.isNotEmpty
+                        ? Image.network(
+                            dish.photoUrl!,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) =>
+                                const _PhotoPlaceholder(),
+                          )
+                        : const _PhotoPlaceholder(),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.s),
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    final photo = await ImagePicker().pickImage(
+                      source: ImageSource.gallery,
+                      imageQuality: 85,
+                      maxWidth: 1600,
+                    );
+                    if (photo == null) return;
+
+                    try {
+                      final bytes = await photo.readAsBytes();
+                      setDialogState(() {
+                        selectedPhoto = photo;
+                        selectedPhotoBytes = bytes;
+                      });
+                    } catch (error) {
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('Impossible de lire la photo : $error'),
+                        ),
+                      );
+                    }
+                  },
+                  icon: const Icon(Icons.add_a_photo_outlined),
+                  label: Text(
+                    selectedPhoto == null
+                        ? 'Choisir une photo'
+                        : 'Changer la photo',
+                  ),
+                ),
+                const Text(
+                  'Formats acceptés : JPG, PNG ou WEBP (5 Mo maximum).',
                 ),
                 DropdownButtonFormField<String>(
                   initialValue: category,
@@ -170,9 +297,9 @@ class _AdminPageState extends State<AdminPage>
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Disponible'),
-                  value: available,
-                  onChanged: (value) => setDialogState(() => available = value),
+                  title: const Text('Actif dans le catalogue'),
+                  value: active,
+                  onChanged: (value) => setDialogState(() => active = value),
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
@@ -197,32 +324,40 @@ class _AdminPageState extends State<AdminPage>
         ),
       ),
     );
+
     if (saved != true) return;
-    final euros = double.tryParse(price.text.replaceAll(',', '.'));
+
+    final priceInFcfa = int.tryParse(price.text.trim());
+
     if (name.text.trim().isEmpty ||
         description.text.trim().isEmpty ||
-        euros == null) {
+        priceInFcfa == null ||
+        priceInFcfa < 0) {
       if (!context.mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Complétez tous les champs requis')),
+        const SnackBar(
+          content: Text('Complétez correctement les champs requis'),
+        ),
       );
       return;
     }
+
     final data = <String, dynamic>{
       'name': name.text.trim(),
       'description': description.text.trim(),
-      'priceInCents': (euros * 100).round(),
+      'priceInFcfa': priceInFcfa,
       'category': category,
       'photoUrl': dish?.photoUrl,
       'allergens': dish?.allergens ?? <String>[],
       'isVegetarian': vegetarian,
-      'isActive': available,
-      'isAvailable': available,
+      'isActive': active,
     };
+
     if (dish == null) {
-      _bloc.add(DishCreated(data));
+      _bloc.add(DishCreated(data, image: selectedPhoto));
     } else {
-      _bloc.add(DishUpdated(dish.id, data));
+      _bloc.add(DishUpdated(dish.id, data, image: selectedPhoto));
     }
   }
 
@@ -232,6 +367,7 @@ class _AdminPageState extends State<AdminPage>
     final capacity = TextEditingController(
       text: slot == null ? '20' : '${slot.capacity}',
     );
+
     final saved = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -268,27 +404,43 @@ class _AdminPageState extends State<AdminPage>
         ],
       ),
     );
+
     if (saved != true) return;
+
     final parsedCapacity = int.tryParse(capacity.text);
+
     if (parsedCapacity == null) {
       if (!context.mounted) return;
+
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('Capacité invalide')));
       return;
     }
+
     final data = <String, dynamic>{
       'date': slot?.date ?? _date,
       'startTime': start.text.trim(),
       'endTime': end.text.trim(),
       'capacity': parsedCapacity,
     };
+
     if (slot == null) {
       _bloc.add(SlotCreated(data));
     } else {
       _bloc.add(SlotUpdated(slot.id, data));
     }
   }
+}
+
+class _PhotoPlaceholder extends StatelessWidget {
+  const _PhotoPlaceholder();
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: Theme.of(context).colorScheme.surfaceContainerHighest,
+    child: const Center(child: Icon(Icons.restaurant_rounded, size: 42)),
+  );
 }
 
 class _DishesTab extends StatelessWidget {
@@ -313,6 +465,7 @@ class _DishesTab extends StatelessWidget {
         onEmptyAction: onCreate,
       );
     }
+
     return Stack(
       children: [
         ListView.separated(
@@ -321,14 +474,30 @@ class _DishesTab extends StatelessWidget {
           separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.s),
           itemBuilder: (context, index) {
             final dish = dishes[index];
+
             return Card(
               child: ListTile(
                 onTap: () => onEdit(dish),
+                leading: ClipRRect(
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusS),
+                  child: SizedBox(
+                    width: 52,
+                    height: 52,
+                    child: dish.photoUrl == null || dish.photoUrl!.isEmpty
+                        ? const _PhotoPlaceholder()
+                        : Image.network(
+                            dish.photoUrl!,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) =>
+                                const _PhotoPlaceholder(),
+                          ),
+                  ),
+                ),
                 title: Text(dish.name),
                 subtitle: Text(
-                  '${dish.category} · ${(dish.priceInCents / 100).toStringAsFixed(2).replaceAll('.', ',')} €',
+                  '${dish.category} · ${formatPrice(dish.priceInFcfa)}',
                 ),
-                trailing: Text(dish.isAvailable ? 'Disponible' : 'Inactif'),
+                trailing: Text(dish.isActive ? 'Actif' : 'Inactif'),
               ),
             );
           },
@@ -351,13 +520,22 @@ class _MenuTab extends StatefulWidget {
   const _MenuTab({
     required this.date,
     required this.dishes,
+    required this.menu,
+    required this.menuIsPublished,
     required this.onSave,
     required this.onDateChanged,
   });
 
   final String date;
   final List<Dish> dishes;
-  final void Function(List<Map<String, dynamic>>, bool published) onSave;
+  final DailyMenu? menu;
+  final bool menuIsPublished;
+  final void Function(
+    String? menuId,
+    List<Map<String, dynamic>> items,
+    bool published,
+  )
+  onSave;
   final ValueChanged<String> onDateChanged;
 
   @override
@@ -366,7 +544,30 @@ class _MenuTab extends StatefulWidget {
 
 class _MenuTabState extends State<_MenuTab> {
   final Set<String> _selected = {};
-  bool _published = true;
+  late bool _published;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncMenu();
+  }
+
+  @override
+  void didUpdateWidget(covariant _MenuTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.date != widget.date ||
+        oldWidget.menu != widget.menu ||
+        oldWidget.menuIsPublished != widget.menuIsPublished) {
+      _syncMenu();
+    }
+  }
+
+  void _syncMenu() {
+    _selected
+      ..clear()
+      ..addAll(widget.menu?.dishes.map((dish) => dish.id) ?? const []);
+    _published = widget.menuIsPublished;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -379,12 +580,14 @@ class _MenuTabState extends State<_MenuTab> {
           trailing: TextButton(
             onPressed: () async {
               final today = DateTime.tryParse(widget.date) ?? DateTime.now();
+
               final date = await showDatePicker(
                 context: context,
                 initialDate: today,
                 firstDate: DateTime.now().subtract(const Duration(days: 365)),
                 lastDate: DateTime.now().add(const Duration(days: 365)),
               );
+
               if (date != null) {
                 widget.onDateChanged(
                   '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}',
@@ -409,7 +612,7 @@ class _MenuTabState extends State<_MenuTab> {
               value: _selected.contains(dish.id),
               title: Text(dish.name),
               subtitle: Text(dish.category),
-              onChanged: dish.isAvailable
+              onChanged: dish.isActive
                   ? (value) => setState(() {
                       if (value == true) {
                         _selected.add(dish.id);
@@ -425,12 +628,22 @@ class _MenuTabState extends State<_MenuTab> {
           child: FilledButton(
             onPressed: _selected.isEmpty
                 ? null
-                : () => widget.onSave(
-                    _selected
-                        .map((id) => {'dishId': id, 'isAvailable': true})
-                        .toList(),
-                    _published,
-                  ),
+                : () {
+                    final existingItems = {
+                      for (final dish in widget.menu?.dishes ?? const <Dish>[])
+                        dish.id: dish,
+                    };
+                    final items = _selected.map((id) {
+                      final existing = existingItems[id];
+                      return {
+                        'dishId': id,
+                        'isAvailable': existing?.isAvailable ?? true,
+                        if (existing?.dailyStockLimit != null)
+                          'dailyStockLimit': existing!.dailyStockLimit,
+                      };
+                    }).toList();
+                    widget.onSave(widget.menu?.id, items, _published);
+                  },
             child: const Text('Enregistrer le menu'),
           ),
         ),
@@ -466,6 +679,7 @@ class _SlotsTab extends StatelessWidget {
               TextButton(
                 onPressed: () async {
                   final initial = DateTime.tryParse(date) ?? DateTime.now();
+
                   final selected = await showDatePicker(
                     context: context,
                     initialDate: initial,
@@ -474,6 +688,7 @@ class _SlotsTab extends StatelessWidget {
                     ),
                     lastDate: DateTime.now().add(const Duration(days: 365)),
                   );
+
                   if (selected != null) {
                     onDateChanged(
                       '${selected.year}-${selected.month.toString().padLeft(2, '0')}-${selected.day.toString().padLeft(2, '0')}',
@@ -503,6 +718,7 @@ class _SlotsTab extends StatelessWidget {
                           const SizedBox(height: AppSpacing.s),
                       itemBuilder: (context, index) {
                         final slot = slots[index];
+
                         return Card(
                           child: ListTile(
                             onTap: () => onEdit(slot),

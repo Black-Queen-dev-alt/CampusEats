@@ -10,6 +10,7 @@ import { menuRoutes } from './modules/menus/menu.routes';
 import { timeSlotRoutes } from './modules/time-slots/time-slot.routes';
 import ordersRouter, { slotOrdersRouter } from './routes/orders';
 import devicesRouter from './routes/devices';
+import { adminRoutes } from './modules/admin/admin.routes';
 
 export const app = express();
 
@@ -49,4 +50,5 @@ app.use('/orders', ordersRouter);
 app.use('/devices', devicesRouter);
 
 // 5. Gestionnaire d'erreurs centralisé unique (Exigence A5)
+app.use('/admin', adminRoutes);
 app.use(errorHandler);

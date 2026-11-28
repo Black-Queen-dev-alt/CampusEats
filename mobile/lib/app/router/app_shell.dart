@@ -13,18 +13,18 @@ class ShellDestination {
   final IconData selectedIcon;
 }
 
-/// Coque avec barre de navigation du bas. Chaque onglet garde son état.
 class AppShell extends StatelessWidget {
   const AppShell({
     super.key,
     required this.navigationShell,
     required this.destinations,
+    this.onDestinationSelected,
   });
 
   final StatefulNavigationShell navigationShell;
   final List<ShellDestination> destinations;
+  final ValueChanged<int>? onDestinationSelected;
 
-  /// Onglets de l'étudiant (maquette : Accueil, Mes Commandes, Profil).
   static const studentDestinations = [
     ShellDestination(
       label: 'Accueil',
@@ -32,7 +32,7 @@ class AppShell extends StatelessWidget {
       selectedIcon: Icons.home,
     ),
     ShellDestination(
-      label: 'Mes Commandes',
+      label: 'Commandes',
       icon: Icons.receipt_long_outlined,
       selectedIcon: Icons.receipt_long,
     ),
@@ -43,7 +43,19 @@ class AppShell extends StatelessWidget {
     ),
   ];
 
-  /// Onglets de l'administrateur (maquette : Dashboard, Menus, Commandes, Paramètres).
+  static const personnelDestinations = [
+    ShellDestination(
+      label: 'Cuisine',
+      icon: Icons.restaurant_outlined,
+      selectedIcon: Icons.restaurant,
+    ),
+    ShellDestination(
+      label: 'Profil',
+      icon: Icons.person_outline,
+      selectedIcon: Icons.person,
+    ),
+  ];
+
   static const adminDestinations = [
     ShellDestination(
       label: 'Dashboard',
@@ -51,14 +63,9 @@ class AppShell extends StatelessWidget {
       selectedIcon: Icons.dashboard,
     ),
     ShellDestination(
-      label: 'Menus',
-      icon: Icons.restaurant_menu_outlined,
-      selectedIcon: Icons.restaurant_menu,
-    ),
-    ShellDestination(
-      label: 'Commandes',
-      icon: Icons.receipt_long_outlined,
-      selectedIcon: Icons.receipt_long,
+      label: 'Gestion',
+      icon: Icons.inventory_2_outlined,
+      selectedIcon: Icons.inventory_2,
     ),
     ShellDestination(
       label: 'Paramètres',
@@ -73,17 +80,19 @@ class AppShell extends StatelessWidget {
       body: navigationShell,
       bottomNavigationBar: NavigationBar(
         selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: (index) => navigationShell.goBranch(
-          index,
-          // Un second appui sur l'onglet actif revient à sa page racine.
-          initialLocation: index == navigationShell.currentIndex,
-        ),
+        onDestinationSelected: (index) {
+          onDestinationSelected?.call(index);
+          navigationShell.goBranch(
+            index,
+            initialLocation: index == navigationShell.currentIndex,
+          );
+        },
         destinations: [
-          for (final d in destinations)
+          for (final destination in destinations)
             NavigationDestination(
-              icon: Icon(d.icon),
-              selectedIcon: Icon(d.selectedIcon),
-              label: d.label,
+              icon: Icon(destination.icon),
+              selectedIcon: Icon(destination.selectedIcon),
+              label: destination.label,
             ),
         ],
       ),

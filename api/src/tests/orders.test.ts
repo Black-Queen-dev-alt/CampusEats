@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+﻿import { describe, expect, it } from 'vitest';
 import {
   createOrderSchema,
   listOrdersQuerySchema,
@@ -13,7 +13,7 @@ describe('Order request schemas', () => {
     const result = createDishSchema.safeParse({
       name: '   ',
       description: 'Description valide',
-      priceInCents: 500,
+      priceInFcfa: 500,
       category: 'plat',
     });
 

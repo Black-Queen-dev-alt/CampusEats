@@ -87,7 +87,7 @@ class DishDetailPage extends StatelessWidget {
               Text(dish.description),
               const SizedBox(height: AppSpacing.m),
               Text(
-                formatPrice(dish.priceInCents),
+                formatPrice(dish.priceInFcfa),
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: AppSpacing.m),

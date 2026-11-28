@@ -5,10 +5,11 @@ class Dish extends Equatable {
     required this.id,
     required this.name,
     required this.description,
-    required this.priceInCents,
+    required this.priceInFcfa,
     required this.category,
     required this.allergens,
     required this.isVegetarian,
+    required this.isActive,
     required this.isAvailable,
     this.photoUrl,
     this.dailyStockLimit,
@@ -18,11 +19,12 @@ class Dish extends Equatable {
   final String id;
   final String name;
   final String description;
-  final int priceInCents;
+  final int priceInFcfa;
   final String category;
   final String? photoUrl;
   final List<String> allergens;
   final bool isVegetarian;
+  final bool isActive;
   final bool isAvailable;
   final int? dailyStockLimit;
   final int dailyStockUsed;
@@ -31,6 +33,7 @@ class Dish extends Equatable {
       dailyStockLimit == null || dailyStockUsed < dailyStockLimit!;
 
   Dish copyWith({
+    bool? isActive,
     bool? isAvailable,
     int? dailyStockLimit,
     int? dailyStockUsed,
@@ -39,10 +42,11 @@ class Dish extends Equatable {
     id: id,
     name: name,
     description: description,
-    priceInCents: priceInCents,
+    priceInFcfa: priceInFcfa,
     category: category,
     allergens: allergens,
     isVegetarian: isVegetarian,
+    isActive: isActive ?? this.isActive,
     isAvailable: isAvailable ?? this.isAvailable,
     photoUrl: photoUrl ?? this.photoUrl,
     dailyStockLimit: dailyStockLimit ?? this.dailyStockLimit,
@@ -54,11 +58,12 @@ class Dish extends Equatable {
     id,
     name,
     description,
-    priceInCents,
+    priceInFcfa,
     category,
     photoUrl,
     allergens,
     isVegetarian,
+    isActive,
     isAvailable,
     dailyStockLimit,
     dailyStockUsed,

@@ -3,7 +3,12 @@ import 'package:campus_eats_mobile/features/menu/domain/daily_menu.dart';
 import 'package:campus_eats_mobile/features/menu/domain/dish.dart';
 
 class MenuDto {
-  const MenuDto({required this.id, required this.date, required this.dishes});
+  const MenuDto({
+    required this.id,
+    required this.date,
+    required this.dishes,
+    this.isPublished = true,
+  });
 
   factory MenuDto.fromJson(Map<String, dynamic> json) {
     final rawItems = json['items'];
@@ -21,6 +26,9 @@ class MenuDto {
     return MenuDto(
       id: id,
       date: date,
+      isPublished: json['isPublished'] is bool
+          ? json['isPublished'] as bool
+          : true,
       dishes: rawItems
           .whereType<Map>()
           .map(
@@ -43,6 +51,9 @@ class MenuDto {
     return MenuDto(
       id: '${json['id'] ?? ''}',
       date: '${json['date'] ?? ''}',
+      isPublished: json['isPublished'] is bool
+          ? json['isPublished'] as bool
+          : true,
       dishes: rawDishes
           .whereType<Map>()
           .map(
@@ -56,23 +67,26 @@ class MenuDto {
   final String id;
   final String date;
   final List<Dish> dishes;
+  final bool isPublished;
 
   DailyMenu toDomain() => DailyMenu(id: id, date: date, dishes: dishes);
 
   Map<String, dynamic> toCacheJson() => {
     'id': id,
     'date': date,
+    'isPublished': isPublished,
     'dishes': dishes
         .map(
           (dish) => {
             'id': dish.id,
             'name': dish.name,
             'description': dish.description,
-            'priceInCents': dish.priceInCents,
+            'priceInFcfa': dish.priceInFcfa,
             'category': dish.category,
             'photoUrl': dish.photoUrl,
             'allergens': dish.allergens,
             'isVegetarian': dish.isVegetarian,
+            'isActive': dish.isActive,
             'isAvailable': dish.isAvailable,
             'dailyStockLimit': dish.dailyStockLimit,
             'dailyStockUsed': dish.dailyStockUsed,

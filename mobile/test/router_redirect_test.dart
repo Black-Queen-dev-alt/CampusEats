@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:campus_eats_mobile/app/router/app_router.dart';
+import 'package:campus_eats_mobile/app/router/app_shell.dart';
 import 'package:campus_eats_mobile/features/auth/domain/user.dart';
 import 'package:campus_eats_mobile/features/auth/presentation/bloc/auth_bloc.dart';
 
@@ -8,6 +9,14 @@ Authenticated _as(UserRole role) => Authenticated(
 );
 
 void main() {
+  test('navigation admin regroupe les sections sous Gestion', () {
+    expect(AppShell.adminDestinations.map((destination) => destination.label), [
+      'Dashboard',
+      'Gestion',
+      'Paramètres',
+    ]);
+  });
+
   group('AppRouter.redirect', () {
     test('session pas encore vérifiée : écran d\'attente', () {
       expect(AppRouter.redirect(const AuthInitial(), '/menu'), '/splash');
@@ -46,6 +55,8 @@ void main() {
       final s = _as(UserRole.admin);
       expect(AppRouter.redirect(s, '/login'), '/admin');
       expect(AppRouter.redirect(s, '/kitchen'), '/admin');
+      expect(AppRouter.redirect(s, '/admin'), isNull);
+      expect(AppRouter.redirect(s, '/admin/manage'), isNull);
       expect(AppRouter.redirect(s, '/admin/menus'), isNull);
       expect(AppRouter.redirect(s, '/admin/settings'), isNull);
     });

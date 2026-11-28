@@ -13,10 +13,13 @@ class TimeSlotsLoading extends TimeSlotsState {
 }
 
 class TimeSlotsLoaded extends TimeSlotsState {
-  const TimeSlotsLoaded(this.slots);
+  const TimeSlotsLoaded(this.slots, {required this.date});
+
   final List<TimeSlot> slots;
+  final String date;
+
   @override
-  List<Object?> get props => [slots];
+  List<Object?> get props => [slots, date];
 }
 
 class TimeSlotsEmpty extends TimeSlotsState {

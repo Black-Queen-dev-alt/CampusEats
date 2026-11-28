@@ -7,7 +7,7 @@ class CartState extends Equatable {
   final List<CartItem> items;
   final String? validationMessage;
 
-  int get totalInCents => items.fold(0, (total, item) => total + item.subtotal);
+  int get totalInFcfa => items.fold(0, (total, item) => total + item.subtotal);
 
   int get itemCount => items.fold(0, (count, item) => count + item.quantity);
 

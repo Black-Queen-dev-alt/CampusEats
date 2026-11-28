@@ -1,4 +1,4 @@
-import { Types } from 'mongoose';
+﻿import { Types } from 'mongoose';
 import { Menu, IMenu } from './menu.model';
 import { Dish } from '../dishes/dish.model';
 import { CreateMenuDTO, UpdateMenuDTO } from './menu.schema';
@@ -81,7 +81,7 @@ export async function reserveMenuStockAtomically(
   );
   if (result.matchedCount !== 1) {
     throw AppError.conflict(
-      'Le plat n’est plus disponible ou son stock quotidien est épuisé.',
+      'Le plat nΓÇÖest plus disponible ou son stock quotidien est ├⌐puis├⌐.',
       'DAILY_STOCK_LIMIT',
     );
   }
@@ -108,8 +108,8 @@ export async function releaseMenuStock(
 
 export class MenuService {
   /**
-   * Consultation du menu pour une date (par défaut aujourd'hui)
-   * Popule les informations détaillées des plats
+   * Consultation du menu pour une date (par d├⌐faut aujourd'hui)
+   * Popule les informations d├⌐taill├⌐es des plats
    */
   static async getMenuByDate(date?: string, isAdminOrStaff = false): Promise<IMenu> {
     const targetDate = date || new Date().toISOString().split('T')[0];
@@ -121,7 +121,7 @@ export class MenuService {
 
     const menu = await Menu.findOne(filter).populate({
       path: 'items.dishId',
-      select: 'name description priceInCents category photoUrl allergens isVegetarian isActive',
+      select: 'name description priceInFcfa category photoUrl allergens isVegetarian isActive',
     });
 
     if (!menu) {
@@ -132,25 +132,25 @@ export class MenuService {
   }
 
   /**
-   * Publication d'un menu quotidien (Réservé admin)
-   * Garantit l'unicité de la date (RG08 / Section 8)
+   * Publication d'un menu quotidien (R├⌐serv├⌐ admin)
+   * Garantit l'unicit├⌐ de la date (RG08 / Section 8)
    */
   static async createMenu(data: CreateMenuDTO): Promise<IMenu> {
-    // 1. Unicité stricte de la date
+    // 1. Unicit├⌐ stricte de la date
     const existing = await Menu.findOne({ date: data.date });
     if (existing) {
       throw AppError.conflict(
-        `Un menu a déjà été configuré pour le ${data.date}. Utilisez PATCH pour le modifier.`,
+        `Un menu a d├⌐j├á ├⌐t├⌐ configur├⌐ pour le ${data.date}. Utilisez PATCH pour le modifier.`,
         'MENU_ALREADY_EXISTS'
       );
     }
 
-    // 2. Vérification que les plats existent et sont actifs
+    // 2. V├⌐rification que les plats existent et sont actifs
     const dishIds = data.items.map((i) => new Types.ObjectId(i.dishId));
     const activeDishes = await Dish.find({ _id: { $in: dishIds }, isActive: true });
 
     if (activeDishes.length !== dishIds.length) {
-      throw AppError.unprocessable('Certains plats sélectionnés sont introuvables ou inactifs');
+      throw AppError.unprocessable('Certains plats s├⌐lectionn├⌐s sont introuvables ou inactifs');
     }
 
     const menu = new Menu({
@@ -167,7 +167,7 @@ export class MenuService {
   }
 
   /**
-   * Mise à jour d'un menu (Réservé admin)
+   * Mise ├á jour d'un menu (R├⌐serv├⌐ admin)
    */
   static async updateMenu(id: string, data: UpdateMenuDTO): Promise<IMenu> {
     if (data.items) {
@@ -175,7 +175,7 @@ export class MenuService {
       const activeDishes = await Dish.find({ _id: { $in: dishIds }, isActive: true });
 
       if (activeDishes.length !== dishIds.length) {
-        throw AppError.unprocessable('Certains plats sélectionnés sont introuvables ou inactifs');
+        throw AppError.unprocessable('Certains plats s├⌐lectionn├⌐s sont introuvables ou inactifs');
       }
 
       const desiredItems = data.items.map((item) => ({
@@ -296,7 +296,7 @@ export class MenuService {
         const exists = await Menu.exists({ _id: id });
         if (!exists) throw AppError.notFound('Menu introuvable');
         throw AppError.conflict(
-          'Les modifications ne peuvent pas réduire le stock réservé ni retirer un plat commandé.',
+          'Les modifications ne peuvent pas r├⌐duire le stock r├⌐serv├⌐ ni retirer un plat command├⌐.',
           'MENU_STOCK_BELOW_RESERVED',
         );
       }

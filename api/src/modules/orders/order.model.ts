@@ -1,14 +1,18 @@
-// src/modules/orders/order.model.ts
 import { Schema, model, Document, Types } from 'mongoose';
 
 export interface OrderLine {
   dishId: Types.ObjectId;
   quantity: number;
   dishName?: string;
-  unitPriceInCents?: number;
+  unitPriceInFcfa?: number;
 }
 
-export type OrderStatus = 'received' | 'preparing' | 'ready' | 'withdrawn' | 'cancelled';
+export type OrderStatus =
+  | 'received'
+  | 'preparing'
+  | 'ready'
+  | 'withdrawn'
+  | 'cancelled';
 
 export interface OrderDocument extends Document {
   studentId: Types.ObjectId;
@@ -30,7 +34,11 @@ const OrderSchema = new Schema<OrderDocument>(
         dishId: { type: Schema.Types.ObjectId, required: true, ref: 'Dish' },
         quantity: { type: Number, required: true, min: 1 },
         dishName: { type: String, trim: true },
-        unitPriceInCents: { type: Number, min: 0, validate: Number.isInteger },
+        unitPriceInFcfa: {
+          type: Number,
+          min: 0,
+          validate: Number.isInteger,
+        },
       },
     ],
     status: {
@@ -49,7 +57,7 @@ const OrderSchema = new Schema<OrderDocument>(
         return ret;
       },
     },
-  }
+  },
 );
 
 OrderSchema.index({ studentId: 1, createdAt: -1 });

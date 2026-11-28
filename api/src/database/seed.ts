@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+﻿import mongoose from 'mongoose';
 import { env } from '../config/env';
 import { hashPassword } from '../common/utils/hash';
 import { User } from '../modules/users/user.model';
@@ -12,13 +12,13 @@ function getFormattedDate(offsetDays = 0): string {
 }
 
 async function seedDatabase(): Promise<void> {
-  console.log('🌱 Démarrage du script de peuplement (Seed CampusEats - Développeur 2)...');
-  console.log('🔌 Connexion à MongoDB...');
+  console.log('ðŸŒ± DÃ©marrage du script de peuplement (Seed CampusEats - DÃ©veloppeur 2)...');
+  console.log('ðŸ”Œ Connexion Ã  MongoDB...');
 
   await mongoose.connect(env.MONGO_URI);
 
-  // Les comptes de démonstration ne remplacent ni ne suppriment les données existantes.
-  console.log('👤 Vérification des comptes de démonstration (Argon2id)...');
+  // Les comptes de dÃ©monstration ne remplacent ni ne suppriment les donnÃ©es existantes.
+  console.log('ðŸ‘¤ VÃ©rification des comptes de dÃ©monstration (Argon2id)...');
   const [adminPassword, staffPassword, studentPassword] = await Promise.all([
     hashPassword('Admin1234!'),
     hashPassword('Staff1234!'),
@@ -45,7 +45,7 @@ async function seedDatabase(): Promise<void> {
     {
       email: 'student@campuseats.univ.edu',
       password: studentPassword,
-      fullName: 'Grace Oceane (Étudiante)',
+      fullName: 'Grace Oceane (Ã‰tudiante)',
       role: 'etudiant',
       status: 'actif',
       phone: '+226 70 00 00 02',
@@ -53,7 +53,7 @@ async function seedDatabase(): Promise<void> {
     {
       email: 'student2@campuseats.univ.edu',
       password: studentPassword,
-      fullName: 'Moussa Traoré (Étudiant)',
+      fullName: 'Moussa TraorÃ© (Ã‰tudiant)',
       role: 'etudiant',
       status: 'actif',
       phone: '+226 70 00 00 03',
@@ -69,14 +69,14 @@ async function seedDatabase(): Promise<void> {
     ),
   );
 
-  // 3. Création du Catalogue de Plats (11 plats variés avec allergènes & prix entiers en centimes - RG09)
-  console.log('🍲 Création du catalogue de plats du restaurant universitaire...');
+  // 3. CrÃ©ation du Catalogue de Plats (11 plats variÃ©s avec allergÃ¨nes & prix entiers en centimes - RG09)
+  console.log('ðŸ² CrÃ©ation du catalogue de plats du restaurant universitaire...');
   const dishSeeds = [
-    // Entrées
+    // EntrÃ©es
     {
-      name: 'Salade Fraîcheur Maraîchère',
+      name: 'Salade FraÃ®cheur MaraÃ®chÃ¨re',
       description: 'Jeunes pousses, tomates cerises, concombres et vinaigrette aux agrumes.',
-      priceInCents: 450, // 4.50 € ou 450 FCFA
+      priceInFcfa: 450, // 4.50 â‚¬ ou 450 FCFA
       category: 'entree',
       allergens: [],
       isVegetarian: true,
@@ -84,9 +84,9 @@ async function seedDatabase(): Promise<void> {
       isActive: true,
     },
     {
-      name: 'Velouté de Potimarron & Croûtons',
-      description: 'Crème onctueuse de potimarron rôti avec graines de courge et croûtons.',
-      priceInCents: 350,
+      name: 'VeloutÃ© de Potimarron & CroÃ»tons',
+      description: 'CrÃ¨me onctueuse de potimarron rÃ´ti avec graines de courge et croÃ»tons.',
+      priceInFcfa: 350,
       category: 'entree',
       allergens: ['gluten', 'lactose'],
       isVegetarian: true,
@@ -95,9 +95,9 @@ async function seedDatabase(): Promise<void> {
     },
     // Plats principaux
     {
-      name: 'Riz au Gras Royal & Poulet Braisé',
-      description: 'Riz mijoté aux petits légumes parfumés et cuisse de poulet braisée aux épices locales.',
-      priceInCents: 1500, // 15.00 € ou 1500 FCFA
+      name: 'Riz au Gras Royal & Poulet BraisÃ©',
+      description: 'Riz mijotÃ© aux petits lÃ©gumes parfumÃ©s et cuisse de poulet braisÃ©e aux Ã©pices locales.',
+      priceInFcfa: 1500, // 15.00 â‚¬ ou 1500 FCFA
       category: 'plat',
       allergens: ['celeri'],
       isVegetarian: false,
@@ -105,9 +105,9 @@ async function seedDatabase(): Promise<void> {
       isActive: true,
     },
     {
-      name: 'Mafé Traditionnel au Bœuf Tendre',
-      description: 'Ragoût savoureux à la pâte d\'arachide, patates douces et riz blanc parfumé.',
-      priceInCents: 1600,
+      name: 'MafÃ© Traditionnel au BÅ“uf Tendre',
+      description: 'RagoÃ»t savoureux Ã  la pÃ¢te d\'arachide, patates douces et riz blanc parfumÃ©.',
+      priceInFcfa: 1600,
       category: 'plat',
       allergens: ['arachides'],
       isVegetarian: false,
@@ -116,8 +116,8 @@ async function seedDatabase(): Promise<void> {
     },
     {
       name: 'Spaghetti Bolognaise Maison',
-      description: 'Pâtes fraîches, sauce mijotée pur bœuf et coulis de tomates au basilic.',
-      priceInCents: 1300,
+      description: 'PÃ¢tes fraÃ®ches, sauce mijotÃ©e pur bÅ“uf et coulis de tomates au basilic.',
+      priceInFcfa: 1300,
       category: 'plat',
       allergens: ['gluten', 'lactose', 'oeufs'],
       isVegetarian: false,
@@ -125,9 +125,9 @@ async function seedDatabase(): Promise<void> {
       isActive: true,
     },
     {
-      name: 'Wok Végétarien Tofu Croustillant & Quinoa',
-      description: 'Tofu mariné au soja, légumes croquants et graines de sésame grillées.',
-      priceInCents: 1200,
+      name: 'Wok VÃ©gÃ©tarien Tofu Croustillant & Quinoa',
+      description: 'Tofu marinÃ© au soja, lÃ©gumes croquants et graines de sÃ©same grillÃ©es.',
+      priceInFcfa: 1200,
       category: 'plat',
       allergens: ['soja', 'sesame'],
       isVegetarian: true,
@@ -135,9 +135,9 @@ async function seedDatabase(): Promise<void> {
       isActive: true,
     },
     {
-      name: 'Pavé de Saumon Grillé & Riz Basmati',
-      description: 'Saumon Atlantique grillé à la plancha avec émulsion citronnée à l\'aneth.',
-      priceInCents: 1800,
+      name: 'PavÃ© de Saumon GrillÃ© & Riz Basmati',
+      description: 'Saumon Atlantique grillÃ© Ã  la plancha avec Ã©mulsion citronnÃ©e Ã  l\'aneth.',
+      priceInFcfa: 1800,
       category: 'plat',
       allergens: ['poisson', 'lactose'],
       isVegetarian: false,
@@ -146,9 +146,9 @@ async function seedDatabase(): Promise<void> {
     },
     // Desserts
     {
-      name: 'Fondant au Chocolat Cœur Coulant',
-      description: 'Chocolat noir intense 70% et éclats de noisettes torréfiées.',
-      priceInCents: 400,
+      name: 'Fondant au Chocolat CÅ“ur Coulant',
+      description: 'Chocolat noir intense 70% et Ã©clats de noisettes torrÃ©fiÃ©es.',
+      priceInFcfa: 400,
       category: 'dessert',
       allergens: ['gluten', 'lactose', 'oeufs'],
       isVegetarian: true,
@@ -157,8 +157,8 @@ async function seedDatabase(): Promise<void> {
     },
     {
       name: 'Coupe de Fruits Exotiques Frais',
-      description: 'Ananas Victoria, mangue fraîche et fruits de la passion.',
-      priceInCents: 300,
+      description: 'Ananas Victoria, mangue fraÃ®che et fruits de la passion.',
+      priceInFcfa: 300,
       category: 'dessert',
       allergens: [],
       isVegetarian: true,
@@ -168,8 +168,8 @@ async function seedDatabase(): Promise<void> {
     // Boissons
     {
       name: 'Jus Artisanal Bissap & Menthe (33cl)',
-      description: 'Infusion de fleurs d\'hibiscus, menthe poivrée et vanille.',
-      priceInCents: 250,
+      description: 'Infusion de fleurs d\'hibiscus, menthe poivrÃ©e et vanille.',
+      priceInFcfa: 250,
       category: 'boisson',
       allergens: [],
       isVegetarian: true,
@@ -177,9 +177,9 @@ async function seedDatabase(): Promise<void> {
       isActive: true,
     },
     {
-      name: 'Eau Minérale Naturelle Pure (50cl)',
-      description: 'Bouteille d\'eau minérale plate fraîche.',
-      priceInCents: 100,
+      name: 'Eau MinÃ©rale Naturelle Pure (50cl)',
+      description: 'Bouteille d\'eau minÃ©rale plate fraÃ®che.',
+      priceInFcfa: 100,
       category: 'boisson',
       allergens: [],
       isVegetarian: true,
@@ -197,15 +197,15 @@ async function seedDatabase(): Promise<void> {
     ),
   );
 
-  // 4. Création des Menus Journaliers (Dates uniques : Hier, Aujourd'hui, Demain)
-  console.log('📅 Création des menus du jour avec dates uniques...');
+  // 4. CrÃ©ation des Menus Journaliers (Dates uniques : Hier, Aujourd'hui, Demain)
+  console.log('ðŸ“… CrÃ©ation des menus du jour avec dates uniques...');
   const yesterday = getFormattedDate(-1);
   const today = getFormattedDate(0);
   const tomorrow = getFormattedDate(1);
 
   const menuItems = dishes.slice(0, 8).map((dish, idx) => ({
     dishId: dish._id,
-    isAvailable: idx !== 3, // Le 4ème plat est marqué indisponible pour tester la gestion des ruptures
+    isAvailable: idx !== 3, // Le 4Ã¨me plat est marquÃ© indisponible pour tester la gestion des ruptures
     dailyStockLimit: 50,
   }));
 
@@ -237,23 +237,23 @@ async function seedDatabase(): Promise<void> {
   );
 
   console.log('\n================================================================');
-  console.log('✅ BASE DE DONNÉES PEUPLÉE AVEC SUCCÈS (Seed Développeur 2) !');
+  console.log('âœ… BASE DE DONNÃ‰ES PEUPLÃ‰E AVEC SUCCÃˆS (Seed DÃ©veloppeur 2) !');
   console.log('================================================================');
-  console.log('🔐 COMPTES DE TEST CRÉÉS :');
+  console.log('ðŸ” COMPTES DE TEST CRÃ‰Ã‰S :');
   console.log('   1. Administrateur : admin@campuseats.univ.edu   | MDP: Admin1234!');
   console.log('   2. Personnel      : staff@campuseats.univ.edu   | MDP: Staff1234!');
-  console.log('   3. Étudiant 1     : student@campuseats.univ.edu | MDP: Student1234!');
-  console.log('   4. Étudiant 2     : student2@campuseats.univ.edu| MDP: Student1234!');
+  console.log('   3. Ã‰tudiant 1     : student@campuseats.univ.edu | MDP: Student1234!');
+  console.log('   4. Ã‰tudiant 2     : student2@campuseats.univ.edu| MDP: Student1234!');
   console.log('----------------------------------------------------------------');
-  console.log(`🍲 Plats enregistrés : ${dishes.length} plats`);
-  console.log(`📅 Menus configurés  : 3 menus (Hier: ${yesterday}, Aujourd'hui: ${today}, Demain: ${tomorrow})`);
+  console.log(`ðŸ² Plats enregistrÃ©s : ${dishes.length} plats`);
+  console.log(`ðŸ“… Menus configurÃ©s  : 3 menus (Hier: ${yesterday}, Aujourd'hui: ${today}, Demain: ${tomorrow})`);
   console.log('================================================================\n');
 
   await mongoose.disconnect();
 }
 
 seedDatabase().catch(async (err) => {
-  console.error('❌ Erreur lors de l\'exécution du seed :', err);
+  console.error('âŒ Erreur lors de l\'exÃ©cution du seed :', err);
   await mongoose.disconnect();
   process.exitCode = 1;
 });

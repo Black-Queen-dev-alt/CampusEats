@@ -6,6 +6,7 @@ import 'package:campus_eats_mobile/features/admin/presentation/bloc/admin_catalo
 import 'package:campus_eats_mobile/features/admin/presentation/bloc/admin_catalog_event.dart';
 import 'package:campus_eats_mobile/features/admin/presentation/bloc/admin_catalog_state.dart';
 import 'package:campus_eats_mobile/features/menu/data/dish_dto.dart';
+import 'package:campus_eats_mobile/features/menu/data/menu_dto.dart';
 import 'package:campus_eats_mobile/features/time_slots/data/time_slot_dto.dart';
 
 class MockAdminRemoteDataSource extends Mock implements AdminRemoteDataSource {}
@@ -21,10 +22,11 @@ void main() {
     id: 'dish-1',
     name: 'Menu du jour',
     description: 'Plat complet',
-    priceInCents: 800,
+    priceInFcfa: 800,
     category: 'plat',
     allergens: [],
     isVegetarian: false,
+    isActive: true,
     isAvailable: true,
     dailyStockUsed: 0,
   );
@@ -39,7 +41,7 @@ void main() {
   );
 
   blocTest<AdminCatalogBloc, AdminCatalogState>(
-    'charge le catalogue et les créneaux',
+    'charge le catalogue et les crÃ©neaux',
     build: () {
       when(
         () => remote.getDishes(
@@ -50,6 +52,7 @@ void main() {
       when(
         () => remote.getSlots('2026-11-27'),
       ).thenAnswer((_) async => const [slot]);
+      when(() => remote.getMenu('2026-11-27')).thenAnswer((_) async => null);
       return AdminCatalogBloc(remote);
     },
     act: (bloc) => bloc.add(const AdminCatalogRequested('2026-11-27')),
@@ -57,7 +60,7 @@ void main() {
   );
 
   blocTest<AdminCatalogBloc, AdminCatalogState>(
-    'affiche un état vide',
+    'affiche un Ã©tat vide',
     build: () {
       when(
         () => remote.getDishes(
@@ -68,9 +71,65 @@ void main() {
       when(
         () => remote.getSlots('2026-11-27'),
       ).thenAnswer((_) async => const []);
+      when(() => remote.getMenu('2026-11-27')).thenAnswer((_) async => null);
       return AdminCatalogBloc(remote);
     },
     act: (bloc) => bloc.add(const AdminCatalogRequested('2026-11-27')),
     expect: () => [isA<AdminCatalogLoading>(), isA<AdminCatalogEmpty>()],
+  );
+
+  blocTest<AdminCatalogBloc, AdminCatalogState>(
+    'charge le menu existant pour permettre sa modification',
+    build: () {
+      when(
+        () => remote.getDishes(
+          page: any(named: 'page'),
+          limit: any(named: 'limit'),
+        ),
+      ).thenAnswer((_) async => const []);
+      when(
+        () => remote.getSlots('2026-11-27'),
+      ).thenAnswer((_) async => const []);
+      when(() => remote.getMenu('2026-11-27')).thenAnswer(
+        (_) async => const MenuDto(
+          id: 'menu-1',
+          date: '2026-11-27',
+          dishes: [],
+          isPublished: false,
+        ),
+      );
+      return AdminCatalogBloc(remote);
+    },
+    act: (bloc) => bloc.add(const AdminCatalogRequested('2026-11-27')),
+    expect: () => [
+      isA<AdminCatalogLoading>(),
+      isA<AdminCatalogLoaded>()
+          .having((state) => state.menu?.id, 'menu id', 'menu-1')
+          .having((state) => state.menuIsPublished, 'publication state', false),
+    ],
+  );
+
+  blocTest<AdminCatalogBloc, AdminCatalogState>(
+    'confirme la mise à jour du menu existant',
+    build: () {
+      when(
+        () => remote.updateMenu('menu-1', any()),
+      ).thenAnswer((_) async => <String, dynamic>{});
+      return AdminCatalogBloc(remote);
+    },
+    act: (bloc) => bloc.add(
+      const MenuSaved({'items': [], 'isPublished': true}, id: 'menu-1'),
+    ),
+    expect: () => [
+      isA<AdminCatalogSuccess>().having(
+        (state) => state.message,
+        'success message',
+        'Menu mis à jour et publié.',
+      ),
+    ],
+    verify: (_) {
+      verify(() => remote.updateMenu('menu-1', any())).called(1);
+      verifyNever(() => remote.createMenu(any()));
+    },
   );
 }

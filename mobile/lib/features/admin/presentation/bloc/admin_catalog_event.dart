@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:image_picker/image_picker.dart';
 
 abstract class AdminCatalogEvent extends Equatable {
   const AdminCatalogEvent();
@@ -16,20 +17,22 @@ class AdminCatalogRequested extends AdminCatalogEvent {
 }
 
 class DishCreated extends AdminCatalogEvent {
-  const DishCreated(this.data);
+  const DishCreated(this.data, {this.image});
   final Map<String, dynamic> data;
+  final XFile? image;
 
   @override
-  List<Object?> get props => [data];
+  List<Object?> get props => [data, image];
 }
 
 class DishUpdated extends AdminCatalogEvent {
-  const DishUpdated(this.id, this.data);
+  const DishUpdated(this.id, this.data, {this.image});
   final String id;
   final Map<String, dynamic> data;
+  final XFile? image;
 
   @override
-  List<Object?> get props => [id, data];
+  List<Object?> get props => [id, data, image];
 }
 
 class MenuSaved extends AdminCatalogEvent {

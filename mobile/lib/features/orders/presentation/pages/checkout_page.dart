@@ -10,6 +10,7 @@ import 'package:campus_eats_mobile/features/orders/presentation/bloc/orders_bloc
 import 'package:campus_eats_mobile/features/orders/presentation/bloc/orders_event.dart';
 import 'package:campus_eats_mobile/features/orders/presentation/bloc/orders_state.dart';
 import 'package:campus_eats_mobile/features/time_slots/domain/time_slot.dart';
+import 'package:campus_eats_mobile/features/menu/presentation/widgets/menu_formatters.dart';
 
 class CheckoutPage extends StatefulWidget {
   const CheckoutPage({super.key, required this.slot});
@@ -29,9 +30,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
     _bloc = getIt<OrdersBloc>();
     _cart = getIt<CartCubit>();
   }
-
-  String _formatPrice(int centimes) =>
-      '${(centimes / 100).toStringAsFixed(2).replaceAll('.', ',')} €';
 
   List<String> _fieldErrors(OrdersState state, String field) {
     if (state is! OrdersFailure || state.failure is! ValidationFailure) {
@@ -72,7 +70,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
       builder: (context) => AlertDialog(
         title: const Text('Créneau indisponible'),
         content: const Text(
-          'Ce créneau vient d’être complété. Choisissez-en un autre.',
+          'Ce cr\u00e9neau vient d\u2019\u00eatre compl\u00e9t\u00e9. Choisissez-en un autre.',
         ),
         actions: [
           TextButton(
@@ -93,11 +91,11 @@ class _CheckoutPageState extends State<CheckoutPage> {
             dishId: item.dish.id,
             name: item.dish.name,
             quantity: item.quantity,
-            unitPrice: item.dish.priceInCents,
+            unitPrice: item.dish.priceInFcfa,
           ),
         )
         .toList(growable: false);
-    final total = cartState.totalInCents;
+    final total = cartState.totalInFcfa;
     final menuId = cartState.items.isEmpty ? '' : cartState.items.first.menuId;
     return BlocProvider.value(
       value: _bloc,
@@ -161,7 +159,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                             contentPadding: EdgeInsets.zero,
                             title: Text(item.name),
                             subtitle: Text('Quantité : ${item.quantity}'),
-                            trailing: Text(_formatPrice(item.subtotal)),
+                            trailing: Text(formatPrice(item.subtotal)),
                           ),
                         const Divider(),
                         ListTile(
@@ -171,7 +169,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                             style: TextStyle(fontWeight: FontWeight.w700),
                           ),
                           trailing: Text(
-                            _formatPrice(total),
+                            formatPrice(total),
                             style: const TextStyle(
                               fontWeight: FontWeight.w800,
                               fontSize: 18,

@@ -30,12 +30,20 @@ class AdminCatalogBloc extends Bloc<AdminCatalogEvent, AdminCatalogState> {
     try {
       final dishes = await remote.getDishes();
       final slots = await remote.getSlots(event.date);
+      final menuDto = await remote.getMenu(event.date);
       final dishDomains = dishes.map((dto) => dto.toDomain()).toList();
       final slotDomains = slots.map((dto) => dto.toDomain()).toList();
-      if (dishDomains.isEmpty && slotDomains.isEmpty) {
+      if (dishDomains.isEmpty && slotDomains.isEmpty && menuDto == null) {
         emit(const AdminCatalogEmpty());
       } else {
-        emit(AdminCatalogLoaded(dishes: dishDomains, slots: slotDomains));
+        emit(
+          AdminCatalogLoaded(
+            dishes: dishDomains,
+            slots: slotDomains,
+            menu: menuDto?.toDomain(),
+            menuIsPublished: menuDto?.isPublished ?? true,
+          ),
+        );
       }
     } on DioException catch (error) {
       emit(AdminCatalogFailure(mapDioError(error)));
@@ -48,14 +56,20 @@ class AdminCatalogBloc extends Bloc<AdminCatalogEvent, AdminCatalogState> {
     DishCreated event,
     Emitter<AdminCatalogState> emit,
   ) async {
-    await _saving(() => remote.createDish(event.data), emit);
+    await _saving(
+      () => remote.createDish(event.data, image: event.image),
+      emit,
+    );
   }
 
   Future<void> _onDishUpdated(
     DishUpdated event,
     Emitter<AdminCatalogState> emit,
   ) async {
-    await _saving(() => remote.updateDish(event.id, event.data), emit);
+    await _saving(
+      () => remote.updateDish(event.id, event.data, image: event.image),
+      emit,
+    );
   }
 
   Future<void> _onSlotCreated(
@@ -76,20 +90,32 @@ class AdminCatalogBloc extends Bloc<AdminCatalogEvent, AdminCatalogState> {
     MenuSaved event,
     Emitter<AdminCatalogState> emit,
   ) async {
+    final published = event.data['isPublished'] == true;
     await _saving(
       () => event.id == null
           ? remote.createMenu(event.data)
           : remote.updateMenu(event.id!, event.data),
       emit,
+      successMessage: event.id == null
+          ? published
+                ? 'Menu enregistré et publié avec succès.'
+                : 'Menu enregistré comme brouillon.'
+          : published
+          ? 'Menu mis à jour et publié.'
+          : 'Menu mis à jour comme brouillon.',
     );
   }
 
   Future<void> _saving(
     Future<Object> Function() operation,
-    Emitter<AdminCatalogState> emit,
-  ) async {
+    Emitter<AdminCatalogState> emit, {
+    String? successMessage,
+  }) async {
     try {
       await operation();
+      if (successMessage != null) {
+        emit(AdminCatalogSuccess(successMessage));
+      }
       if (_date.isNotEmpty) add(AdminCatalogRequested(_date));
     } on DioException catch (error) {
       emit(AdminCatalogFailure(mapDioError(error)));

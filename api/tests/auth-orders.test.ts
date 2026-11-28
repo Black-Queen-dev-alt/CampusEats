@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+﻿import mongoose from 'mongoose';
 import request from 'supertest';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -124,7 +124,7 @@ describe('API authentication and order rules', () => {
     const dish = await Dish.create({
       name: 'Concurrency Test Dish',
       description: 'Dish created for order tests',
-      priceInCents: 500,
+      priceInFcfa: 500,
       category: 'plat',
     });
     const menuDate = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000)
@@ -166,10 +166,10 @@ describe('API authentication and order rules', () => {
     const otherStudentToken = studentTokens[rejectedIndex];
     expect(attempts[successfulIndex].body.data.lines[0]).toMatchObject({
       dishName: 'Concurrency Test Dish',
-      unitPriceInCents: 500,
+      unitPriceInFcfa: 500,
     });
 
-    await Dish.findByIdAndUpdate(dish.id, { priceInCents: 900 });
+    await Dish.findByIdAndUpdate(dish.id, { priceInFcfa: 900 });
     const orderDetail = await request(app)
       .get(`/orders/${orderId}`)
       .set('Authorization', `Bearer ${ownerToken}`);
@@ -182,7 +182,7 @@ describe('API authentication and order rules', () => {
     });
     expect(orderDetail.body.data.lines[0]).toMatchObject({
       dishName: 'Concurrency Test Dish',
-      unitPriceInCents: 500,
+      unitPriceInFcfa: 500,
     });
 
     const ownerHistory = await request(app)

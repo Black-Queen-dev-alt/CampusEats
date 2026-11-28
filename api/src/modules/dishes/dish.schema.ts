@@ -7,10 +7,10 @@ export const createDishSchema = z.object({
     .trim()
     .min(5, 'La description doit comporter au moins 5 caractères')
     .max(1000, 'La description ne doit pas dépasser 1000 caractères'),
-  priceInCents: z
+  priceInFcfa: z
     .number()
     .finite('Le prix doit être un nombre valide')
-    .int('Le prix doit être un nombre entier')
+    .int('Le prix doit être un nombre entier en FCFA')
     .min(0, 'Le prix ne peut pas être négatif'),
   category: z.enum(['entree', 'plat', 'dessert', 'boisson'], {
     error: 'Catégorie invalide (entree, plat, dessert, boisson)',
@@ -28,7 +28,7 @@ export const updateDishSchema = z
   .object({
     name: z.string().trim().min(2).max(100).optional(),
     description: z.string().trim().min(5).max(1000).optional(),
-    priceInCents: z.number().finite().int().min(0).optional(),
+    priceInFcfa: z.number().finite().int().min(0).optional(),
     category: z.enum(['entree', 'plat', 'dessert', 'boisson']).optional(),
     photoUrl: z.string().trim().url().optional().nullable(),
     allergens: z

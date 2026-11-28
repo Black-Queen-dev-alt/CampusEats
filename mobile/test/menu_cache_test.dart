@@ -17,11 +17,12 @@ void main() {
           id: 'dish-1',
           name: 'Riz',
           description: 'Plat du jour',
-          priceInCents: 1250,
+          priceInFcfa: 1250,
           category: 'plat',
           photoUrl: null,
           allergens: ['arachides'],
           isVegetarian: false,
+          isActive: true,
           isAvailable: true,
         ),
       ],
@@ -31,7 +32,7 @@ void main() {
     final cached = await dataSource.getMenu(menu.date);
     final otherDate = await dataSource.getMenu('2026-11-27');
 
-    expect(cached.menu?.toDomain().dishes.single.priceInCents, 1250);
+    expect(cached.menu?.toDomain().dishes.single.priceInFcfa, 1250);
     expect(cached.menu?.toDomain().dishes.single.allergens, ['arachides']);
     expect(cached.cachedAt, isNotNull);
     expect(otherDate.menu, isNull);

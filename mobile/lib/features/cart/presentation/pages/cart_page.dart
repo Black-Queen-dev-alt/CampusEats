@@ -81,7 +81,7 @@ class CartPage extends StatelessWidget {
                             style: TextStyle(fontWeight: FontWeight.w700),
                           ),
                           trailing: Text(
-                            formatPrice(state.totalInCents),
+                            formatPrice(state.totalInFcfa),
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
                         ),
@@ -140,9 +140,7 @@ class _CartItemCard extends StatelessWidget {
               ],
             ),
             Text(
-              unavailable
-                  ? 'Indisponible'
-                  : formatPrice(item.dish.priceInCents),
+              unavailable ? 'Indisponible' : formatPrice(item.dish.priceInFcfa),
             ),
             const SizedBox(height: AppSpacing.s),
             Row(

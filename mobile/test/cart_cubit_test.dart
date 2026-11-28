@@ -6,10 +6,11 @@ const _dish = Dish(
   id: 'dish-1',
   name: 'Riz',
   description: 'Plat du jour',
-  priceInCents: 1250,
+  priceInFcfa: 1250,
   category: 'plat',
   allergens: [],
   isVegetarian: false,
+  isActive: true,
   isAvailable: true,
   dailyStockLimit: 5,
   dailyStockUsed: 2,
@@ -21,16 +22,16 @@ void main() {
   setUp(() => cart = CartCubit());
   tearDown(() => cart.close());
 
-  test('ajoute les plats et recalcule le total des quantités', () {
+  test('ajoute les plats et recalcule le total des quantitÃ©s', () {
     cart.addItem(dish: _dish, menuId: 'menu-1', date: '2026-11-26');
     cart.addItem(dish: _dish, menuId: 'menu-1', date: '2026-11-26');
 
     expect(cart.state.items.single.quantity, 2);
     expect(cart.state.itemCount, 2);
-    expect(cart.state.totalInCents, 2500);
+    expect(cart.state.totalInFcfa, 2500);
   });
 
-  test('ne permet pas de dépasser le stock connu', () {
+  test('ne permet pas de dÃ©passer le stock connu', () {
     for (var i = 0; i < 4; i++) {
       cart.addItem(dish: _dish, menuId: 'menu-1', date: '2026-11-26');
     }
@@ -39,7 +40,7 @@ void main() {
     expect(cart.state.validationMessage, isNotNull);
   });
 
-  test('refuse de mélanger des dates et permet de vider le panier', () {
+  test('refuse de mÃ©langer des dates et permet de vider le panier', () {
     cart.addItem(dish: _dish, menuId: 'menu-1', date: '2026-11-26');
     cart.addItem(dish: _dish, menuId: 'menu-2', date: '2026-11-27');
     expect(cart.state.items.single.date, '2026-11-26');
@@ -47,6 +48,6 @@ void main() {
 
     cart.clearCart();
     expect(cart.state.isEmpty, isTrue);
-    expect(cart.state.totalInCents, 0);
+    expect(cart.state.totalInFcfa, 0);
   });
 }
