@@ -60,6 +60,8 @@ class _ProfileView extends StatefulWidget {
 }
 
 class _ProfileViewState extends State<_ProfileView> {
+  bool _isEditing = false;
+
   late final TextEditingController _nameCtrl = TextEditingController(
     text: widget.user.fullName,
   );
@@ -72,6 +74,33 @@ class _ProfileViewState extends State<_ProfileView> {
     _nameCtrl.dispose();
     _phoneCtrl.dispose();
     super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(covariant _ProfileView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.user.fullName != widget.user.fullName) {
+      _nameCtrl.text = widget.user.fullName;
+    }
+    if (oldWidget.user.phone != widget.user.phone) {
+      _phoneCtrl.text = widget.user.phone ?? '';
+    }
+  }
+
+  void _startEditing() {
+    setState(() {
+      _nameCtrl.text = widget.user.fullName;
+      _phoneCtrl.text = widget.user.phone ?? '';
+      _isEditing = true;
+    });
+  }
+
+  void _cancelEditing() {
+    setState(() {
+      _nameCtrl.text = widget.user.fullName;
+      _phoneCtrl.text = widget.user.phone ?? '';
+      _isEditing = false;
+    });
   }
 
   Future<void> _pickProfilePhoto() async {
@@ -148,33 +177,6 @@ class _ProfileViewState extends State<_ProfileView> {
                 ),
               ),
               const SizedBox(height: AppSpacing.s),
-              BlocBuilder<ProfileCubit, ProfileState>(
-                builder: (context, state) => Center(
-                  child: OutlinedButton.icon(
-                    onPressed: state.status == ProfileStatus.uploadingPhoto
-                        ? null
-                        : _pickProfilePhoto,
-                    icon: state.status == ProfileStatus.uploadingPhoto
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.add_a_photo_outlined),
-                    label: Text(
-                      user.photoUrl == null
-                          ? 'Ajouter une photo'
-                          : 'Modifier la photo',
-                    ),
-                  ),
-                ),
-              ),
-              Text(
-                'Photo JPG, PNG ou WEBP (5 Mo maximum).',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodySmall,
-              ),
-              const SizedBox(height: AppSpacing.m),
               Text(
                 user.fullName,
                 textAlign: TextAlign.center,
@@ -197,45 +199,130 @@ class _ProfileViewState extends State<_ProfileView> {
               const SizedBox(height: AppSpacing.l),
               BlocConsumer<ProfileCubit, ProfileState>(
                 listener: (context, state) {
-                  if (state.status == ProfileStatus.saved ||
-                      (state.status == ProfileStatus.failure &&
-                          state.fieldErrors.isEmpty)) {
+                  if (state.status == ProfileStatus.saved) {
+                    if (_isEditing) {
+                      setState(() => _isEditing = false);
+                    }
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(state.message ?? '')),
+                    );
+                  } else if (state.status == ProfileStatus.failure &&
+                      state.fieldErrors.isEmpty) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(content: Text(state.message ?? '')),
                     );
                   }
                 },
-                builder: (context, state) => Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    AppTextField(
-                      labelText: 'Nom complet',
-                      controller: _nameCtrl,
-                      errorText: state.fieldErrors['fullName'],
-                      prefixIcon: Icons.person_outline,
-                      textInputAction: TextInputAction.done,
-                      autofillHints: const [AutofillHints.name],
-                    ),
-                    const SizedBox(height: AppSpacing.m),
-                    AppTextField(
-                      labelText: 'Téléphone',
-                      controller: _phoneCtrl,
-                      errorText: state.fieldErrors['phone'],
-                      prefixIcon: Icons.phone_outlined,
-                      keyboardType: TextInputType.phone,
-                      textInputAction: TextInputAction.done,
-                    ),
-                    const SizedBox(height: AppSpacing.m),
-                    AppButton(
-                      label: 'Enregistrer',
-                      isLoading: state.status == ProfileStatus.saving,
-                      onPressed: () => context.read<ProfileCubit>().saveProfile(
-                        fullName: _nameCtrl.text,
-                        phone: _phoneCtrl.text,
+                builder: (context, state) {
+                  if (!_isEditing) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.phone_outlined),
+                            const SizedBox(width: AppSpacing.s),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Téléphone',
+                                    style: theme.textTheme.bodySmall,
+                                  ),
+                                  Text(
+                                    user.phone?.isNotEmpty == true
+                                        ? user.phone!
+                                        : 'Non renseigné',
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.l),
+                        AppButton(
+                          label: 'Modifier',
+                          icon: Icons.edit_outlined,
+                          onPressed: _startEditing,
+                        ),
+                      ],
+                    );
+                  }
+
+                  final isBusy =
+                      state.status == ProfileStatus.saving ||
+                      state.status == ProfileStatus.uploadingPhoto;
+
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Center(
+                        child: OutlinedButton.icon(
+                          onPressed:
+                              state.status == ProfileStatus.uploadingPhoto
+                              ? null
+                              : _pickProfilePhoto,
+                          icon: state.status == ProfileStatus.uploadingPhoto
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(Icons.add_a_photo_outlined),
+                          label: Text(
+                            user.photoUrl == null
+                                ? 'Ajouter une photo'
+                                : 'Modifier la photo',
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
-                ),
+                      Text(
+                        'Photo JPG, PNG ou WEBP (5 Mo maximum).',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: AppSpacing.m),
+                      AppTextField(
+                        labelText: 'Nom complet',
+                        controller: _nameCtrl,
+                        errorText: state.fieldErrors['fullName'],
+                        prefixIcon: Icons.person_outline,
+                        textInputAction: TextInputAction.done,
+                        autofillHints: const [AutofillHints.name],
+                      ),
+                      const SizedBox(height: AppSpacing.m),
+                      AppTextField(
+                        labelText: 'Téléphone',
+                        controller: _phoneCtrl,
+                        errorText: state.fieldErrors['phone'],
+                        prefixIcon: Icons.phone_outlined,
+                        keyboardType: TextInputType.phone,
+                        textInputAction: TextInputAction.done,
+                      ),
+                      const SizedBox(height: AppSpacing.m),
+                      AppButton(
+                        label: 'Enregistrer',
+                        isLoading: state.status == ProfileStatus.saving,
+                        enabled: !isBusy,
+                        onPressed: () =>
+                            context.read<ProfileCubit>().saveProfile(
+                              fullName: _nameCtrl.text,
+                              phone: _phoneCtrl.text,
+                            ),
+                      ),
+                      const SizedBox(height: AppSpacing.s),
+                      AppButton(
+                        label: 'Annuler',
+                        variant: AppButtonVariant.outlined,
+                        enabled: !isBusy,
+                        onPressed: _cancelEditing,
+                      ),
+                    ],
+                  );
+                },
               ),
               const SizedBox(height: AppSpacing.xl),
               AppButton(
