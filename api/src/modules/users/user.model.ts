@@ -9,7 +9,8 @@ export interface IUser extends Document {
   fullName: string;
   role: UserRole;
   status: UserStatus;
-  phone?: string;
+  phone?: string | null;
+  photoUrl?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -46,6 +47,10 @@ const UserSchema = new Schema<IUser>(
       required: true,
     },
     phone: {
+      type: String,
+      trim: true,
+    },
+    photoUrl: {
       type: String,
       trim: true,
     },

@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:campus_eats_mobile/core/errors/error_mapper.dart';
 import 'package:campus_eats_mobile/core/errors/failure.dart';
 import 'package:campus_eats_mobile/features/auth/domain/user.dart';
@@ -49,11 +50,38 @@ class AuthRepository {
     }
   }
 
-  Future<User> updateProfile({required String fullName}) async {
+  Future<User> updateProfile({
+    required String fullName,
+    required String? phone,
+  }) async {
     try {
       final response = await _dio.patch<Map<String, dynamic>>(
         '/me',
-        data: {'fullName': fullName},
+        data: {'fullName': fullName, 'phone': phone},
+      );
+      return _parseUser(response.data?['data']);
+    } on DioException catch (e) {
+      throw mapDioError(e);
+    }
+  }
+
+  Future<User> uploadProfilePhoto(XFile image) async {
+    try {
+      final extension = image.name.split('.').last.toLowerCase();
+      final subtype = extension == 'jpg' ? 'jpeg' : extension;
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/me/photo',
+        data: FormData.fromMap({
+          'image': MultipartFile.fromBytes(
+            await image.readAsBytes(),
+            filename: image.name,
+            contentType: DioMediaType('image', subtype),
+          ),
+        }),
+        options: Options(
+          sendTimeout: const Duration(seconds: 60),
+          receiveTimeout: const Duration(seconds: 60),
+        ),
       );
       return _parseUser(response.data?['data']);
     } on DioException catch (e) {
@@ -114,6 +142,8 @@ class AuthRepository {
       email: (json['email'] as String?) ?? '',
       fullName: (json['fullName'] as String?) ?? '',
       role: role,
+      phone: json['phone'] as String?,
+      photoUrl: json['photoUrl'] as String?,
     );
   }
 }

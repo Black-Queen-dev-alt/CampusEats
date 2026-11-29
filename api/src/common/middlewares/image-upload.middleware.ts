@@ -15,7 +15,7 @@ const imageUpload = multer({
   },
 });
 
-export function parseDishImage(
+export function parseImageUpload(
   req: Request,
   res: Response,
   next: NextFunction,

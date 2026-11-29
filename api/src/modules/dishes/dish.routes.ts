@@ -9,7 +9,7 @@ import {
   listDishesQuerySchema,
   updateDishSchema,
 } from './dish.schema';
-import { parseDishImage } from './dish-image-upload';
+import { parseImageUpload } from '../../common/middlewares/image-upload.middleware';
 
 export const dishRoutes = Router();
 
@@ -22,7 +22,7 @@ dishRoutes.post(
   '/image',
   authenticate,
   authorize('admin'),
-  parseDishImage,
+  parseImageUpload,
   DishController.uploadImage,
 );
 dishRoutes.post('/', authenticate, authorize('admin'), validate(createDishSchema), DishController.create);

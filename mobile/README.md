@@ -3,6 +3,9 @@
 Application Flutter de précommande avec authentification, menu, panier, créneaux,
 commandes, espace cuisine et administration.
 
+Le profil permet de modifier le nom et le téléphone, et d’ajouter ou remplacer
+une photo. L’adresse e-mail et le rôle restent en lecture seule.
+
 ## Prérequis
 
 - Flutter stable compatible avec Dart 3.11+
@@ -53,8 +56,8 @@ flutter analyze
 flutter test --no-pub
 ```
 
-Le projet contient actuellement 51 tests, incluant l’authentification, le refresh
-concurrent-safe, le panier, le cache du menu, les commandes, les créneaux,
+Le projet contient actuellement 63 tests, incluant l’authentification, le refresh
+concurrent-safe, le profil, le panier, le cache du menu, les commandes, les créneaux,
 le tableau cuisine et l’administration.
 
 ## Notifications FCM

@@ -21,13 +21,17 @@ class User extends Equatable {
     required this.email,
     required this.fullName,
     required this.role,
+    this.phone,
+    this.photoUrl,
   });
 
   final String id;
   final String email;
   final String fullName;
   final UserRole role;
+  final String? phone;
+  final String? photoUrl;
 
   @override
-  List<Object?> get props => [id, email, fullName, role];
+  List<Object?> get props => [id, email, fullName, role, phone, photoUrl];
 }

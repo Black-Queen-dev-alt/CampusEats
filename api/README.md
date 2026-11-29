@@ -75,6 +75,7 @@ Toutes les réponses d’erreur métier suivent `{ "success": false, "error": { 
 | `POST` | `/auth/refresh` | Public, rotation à usage unique |
 | `POST` | `/auth/logout` | Public, révoque le refresh token fourni |
 | `GET`, `PATCH` | `/me` | Utilisateur authentifié, son propre profil |
+| `POST` | `/me/photo` | Utilisateur authentifié, téléverse et enregistre sa photo de profil |
 | `POST` | `/admin/users` | Admin |
 | `PATCH` | `/admin/users/:id/status` | Admin |
 | `GET` | `/dishes` | Authentifié, plats actifs ; recherche et filtres |

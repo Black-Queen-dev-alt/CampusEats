@@ -14,7 +14,9 @@ export const updateProfileSchema = z
       .trim()
       .min(1, 'Le numéro de téléphone ne peut pas être vide')
       .max(30, 'Le numéro de téléphone ne doit pas dépasser 30 caractères')
+      .nullable()
       .optional(),
+    photoUrl: z.string().trim().url('Format URL invalide').optional(),
   })
   .refine((value) => Object.keys(value).length > 0, {
     message: 'Au moins un champ doit être fourni',

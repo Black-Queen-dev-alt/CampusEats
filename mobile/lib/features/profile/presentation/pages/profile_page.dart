@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:campus_eats_mobile/app/di/injection.dart';
 import 'package:campus_eats_mobile/core/theme/app_colors.dart';
 import 'package:campus_eats_mobile/core/theme/app_spacing.dart';
@@ -61,11 +63,33 @@ class _ProfileViewState extends State<_ProfileView> {
   late final TextEditingController _nameCtrl = TextEditingController(
     text: widget.user.fullName,
   );
+  late final TextEditingController _phoneCtrl = TextEditingController(
+    text: widget.user.phone ?? '',
+  );
 
   @override
   void dispose() {
     _nameCtrl.dispose();
+    _phoneCtrl.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickProfilePhoto() async {
+    try {
+      final photo = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 85,
+        maxWidth: 1400,
+      );
+      if (photo != null && mounted) {
+        await context.read<ProfileCubit>().uploadPhoto(photo);
+      }
+    } on PlatformException {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Impossible d’ouvrir la galerie photo.')),
+      );
+    }
   }
 
   Future<void> _confirmLogout() async {
@@ -108,15 +132,47 @@ class _ProfileViewState extends State<_ProfileView> {
                 child: CircleAvatar(
                   radius: 44,
                   backgroundColor: AppColors.primary,
-                  child: Text(
-                    _initials(user.fullName),
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 28,
-                      fontWeight: FontWeight.w700,
+                  backgroundImage: user.photoUrl == null
+                      ? null
+                      : NetworkImage(user.photoUrl!),
+                  child: user.photoUrl == null
+                      ? Text(
+                          _initials(user.fullName),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 28,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        )
+                      : null,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.s),
+              BlocBuilder<ProfileCubit, ProfileState>(
+                builder: (context, state) => Center(
+                  child: OutlinedButton.icon(
+                    onPressed: state.status == ProfileStatus.uploadingPhoto
+                        ? null
+                        : _pickProfilePhoto,
+                    icon: state.status == ProfileStatus.uploadingPhoto
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.add_a_photo_outlined),
+                    label: Text(
+                      user.photoUrl == null
+                          ? 'Ajouter une photo'
+                          : 'Modifier la photo',
                     ),
                   ),
                 ),
+              ),
+              Text(
+                'Photo JPG, PNG ou WEBP (5 Mo maximum).',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall,
               ),
               const SizedBox(height: AppSpacing.m),
               Text(
@@ -161,11 +217,22 @@ class _ProfileViewState extends State<_ProfileView> {
                       autofillHints: const [AutofillHints.name],
                     ),
                     const SizedBox(height: AppSpacing.m),
+                    AppTextField(
+                      labelText: 'Téléphone',
+                      controller: _phoneCtrl,
+                      errorText: state.fieldErrors['phone'],
+                      prefixIcon: Icons.phone_outlined,
+                      keyboardType: TextInputType.phone,
+                      textInputAction: TextInputAction.done,
+                    ),
+                    const SizedBox(height: AppSpacing.m),
                     AppButton(
                       label: 'Enregistrer',
                       isLoading: state.status == ProfileStatus.saving,
-                      onPressed: () =>
-                          context.read<ProfileCubit>().saveName(_nameCtrl.text),
+                      onPressed: () => context.read<ProfileCubit>().saveProfile(
+                        fullName: _nameCtrl.text,
+                        phone: _phoneCtrl.text,
+                      ),
                     ),
                   ],
                 ),

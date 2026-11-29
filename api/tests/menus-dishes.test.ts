@@ -1,14 +1,16 @@
 ﻿import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import request from 'supertest';
 import mongoose from 'mongoose';
+import { MongoMemoryServer } from 'mongodb-memory-server';
 import { app } from '../src/app';
-import { env } from '../src/config/env';
 import { signAccessToken } from '../src/common/utils/jwt';
 import { User } from '../src/modules/users/user.model';
 import { Dish } from '../src/modules/dishes/dish.model';
 import { Menu } from '../src/modules/menus/menu.model';
 import { Device } from '../src/modules/devices/device.model';
 import { TimeSlot } from '../src/modules/time-slots/time-slot.model';
+
+let mongo: MongoMemoryServer;
 
 const dateInDays = (days: number) =>
   new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
@@ -25,9 +27,15 @@ describe('Tests DÃ©veloppeur 2 : Catalogue & Menus du Jour (Vitest)', () => {
   let createdUserIds: string[] = [];
 
   beforeAll(async () => {
-    if (mongoose.connection.readyState === 0) {
-      await mongoose.connect(env.MONGO_URI);
-    }
+    mongo = await MongoMemoryServer.create();
+    await mongoose.connect(mongo.getUri());
+    await Promise.all([
+      User.init(),
+      Dish.init(),
+      Menu.init(),
+      Device.init(),
+      TimeSlot.init(),
+    ]);
 
     // CrÃ©ation de 2 utilisateurs rÃ©els en base pour passer le middleware authenticate
     const adminUser = await User.create({
@@ -66,16 +74,27 @@ describe('Tests DÃ©veloppeur 2 : Catalogue & Menus du Jour (Vitest)', () => {
     if (createdTimeSlotId) await TimeSlot.deleteOne({ _id: createdTimeSlotId });
     if (createdDeviceToken) await Device.deleteOne({ fcmToken: createdDeviceToken });
     if (createdUserIds.length) await User.deleteMany({ _id: { $in: createdUserIds } });
+    await mongoose.disconnect();
+    await mongo.stop();
   });
 
   it('GET/PATCH /me : protÃ¨ge le profil et ne permet pas de modifier son rÃ´le', async () => {
     const profile = await request(app)
       .patch('/me')
       .set('Authorization', `Bearer ${studentToken}`)
-      .send({ fullName: 'Ã‰tudiant ModifiÃ©', role: 'admin' });
+      .send({
+        fullName: 'Ã‰tudiant ModifiÃ©',
+        phone: '+221 77 123 45 67',
+        photoUrl: 'https://res.cloudinary.com/example/image/upload/avatar.jpg',
+        role: 'admin',
+      });
 
     expect(profile.status).toBe(200);
     expect(profile.body.data.fullName).toBe('Ã‰tudiant ModifiÃ©');
+    expect(profile.body.data.phone).toBe('+221 77 123 45 67');
+    expect(profile.body.data.photoUrl).toBe(
+      'https://res.cloudinary.com/example/image/upload/avatar.jpg',
+    );
     expect(profile.body.data.role).toBe('etudiant');
 
     const forbiddenAdminAction = await request(app)
@@ -88,6 +107,18 @@ describe('Tests DÃ©veloppeur 2 : Catalogue & Menus du Jour (Vitest)', () => {
         role: 'personnel',
       });
     expect(forbiddenAdminAction.status).toBe(403);
+  });
+
+  it('requires authentication to upload a profile photo', async () => {
+    const response = await request(app)
+      .post('/me/photo')
+      .attach('image', Buffer.from('image'), {
+        filename: 'profile.jpg',
+        contentType: 'image/jpeg',
+      });
+
+    expect(response.status).toBe(401);
+    expect(response.body.error.code).toBe('UNAUTHORIZED');
   });
 
   // --- MODULE DISHES ---
