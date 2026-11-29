@@ -335,15 +335,15 @@ section.cover::after { color: #d8f1e9; }
   <div class="card">
     <h3>Automated checks</h3>
     <ul>
-      <li><strong>55 Flutter tests</strong> passed.</li>
-      <li><strong>17 API tests</strong> passed.</li>
+      <li><strong>63 Flutter tests</strong> passed.</li>
+      <li><strong>18 API tests</strong> passed.</li>
       <li>API TypeScript validation passed.</li>
       <li>Focused tests cover authentication, orders, and concurrency.</li>
     </ul>
   </div>
 </div>
 
-<p class="small">Test results verified on November 28, 2026.</p>
+<p class="small">Test results verified on November 29, 2026.</p>
 
 ---
 
@@ -372,7 +372,22 @@ section.cover::after { color: #d8f1e9; }
 
 ---
 
-<div class="eyebrow">10 · Project status</div>
+<div class="eyebrow">10 · Team &amp; collaboration</div>
+
+## Four primary responsibilities. One shared effort.
+
+<div class="grid four">
+  <div class="card"><h3>Bougma Sadiata</h3><p>Primary responsibility: API.</p></div>
+  <div class="card"><h3>Congo Anifatou</h3><p>Primary responsibility: mobile app.</p></div>
+  <div class="card"><h3>Kabore Océane</h3><p>Primary responsibility: design.</p></div>
+  <div class="card"><h3>Compaore Salamata (Sali)</h3><p>Primary responsibility: tests and other project tasks.</p></div>
+</div>
+
+<p class="small">These roles were not exclusive: all four members worked across all four areas, shared changes through Git, and held meetings to make some project decisions.</p>
+
+---
+
+<div class="eyebrow">11 · Project status</div>
 
 ## A working foundation, with clear next steps.
 
@@ -390,14 +405,14 @@ section.cover::after { color: #d8f1e9; }
     <h3>Next steps</h3>
     <ul>
       <li>Validate the workflow with on-site users.</li>
-      <li>Enable and test notifications on real devices.</li>
+      <li>Validate push delivery on configured devices.</li>
       <li>Monitor production errors and availability.</li>
       <li>Refine dashboard metrics using restaurant feedback.</li>
     </ul>
   </div>
 </div>
 
-<p class="small">Firebase configuration is required for actual push notification delivery.</p>
+<p class="small">The full FCM flow still needs validation with Firebase configured on the server and Android app.</p>
 
 ---
 

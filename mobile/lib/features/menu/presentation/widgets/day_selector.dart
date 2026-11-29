@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:campus_eats_mobile/core/theme/app_spacing.dart';
 
 import 'menu_formatters.dart';

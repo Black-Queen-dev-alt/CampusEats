@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>CampusEats — Rapport technique</title>
+  <style>
+    @page { size: A4; margin: 0; }
+    :root { --ink: #153638; --teal: #087f78; --deep: #064e52; --orange: #e8872d; --muted: #587276; --line: #d7e7e3; --paper: #f3f8f6; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); font: 9.2pt/1.32 "Segoe UI", Arial, sans-serif; }
+    .page { position: relative; width: 210mm; height: 297mm; padding: 16mm 17mm 19mm; overflow: hidden; page-break-after: always; background: white; }
+    .page:last-child { page-break-after: auto; }
+    .eyebrow { color: var(--teal); font-size: 7.8pt; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; }
+    h1 { margin: 0 0 6mm; color: var(--deep); font-size: 29pt; line-height: 1.05; }
+    h2 { margin: 0 0 4mm; color: var(--deep); font-size: 19pt; line-height: 1.1; }
+    h3 { margin: 3mm 0 1.6mm; color: var(--teal); font-size: 10.5pt; }
+    p { margin: 0 0 2.5mm; }
+    ul, ol { margin: 1.5mm 0 2.5mm; padding-left: 5mm; }
+    li { margin: 0 0 1mm; }
+    table { width: 100%; margin: 1.5mm 0 2.5mm; border-collapse: collapse; font-size: 7.3pt; }
+    th { background: var(--deep); color: white; text-align: left; }
+    th, td { padding: 1.4mm 1.6mm; border: 1px solid var(--line); vertical-align: top; }
+    tr:nth-child(even) td { background: var(--paper); }
+    .lead { max-width: 150mm; color: var(--muted); font-size: 12.5pt; }
+    .cover { display: flex; flex-direction: column; justify-content: center; background: linear-gradient(145deg, #f8fcfa, #eaf5f2); }
+    .cover h1 { max-width: 155mm; font-size: 34pt; }
+    .cover .meta { margin-top: 13mm; padding-top: 4mm; border-top: 1px solid var(--line); color: var(--muted); }
+    .note { margin: 2.5mm 0; padding: 2.5mm 3.5mm; border-left: 3px solid var(--orange); background: #fff7ec; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5mm; }
+    .card { padding: 2.7mm; border: 1px solid var(--line); border-radius: 2mm; background: var(--paper); }
+    .card h3 { margin-top: 0; }
+    .diagram { margin: 2.5mm 0; padding: 3mm; border: 1px solid var(--line); border-radius: 2mm; background: var(--paper); text-align: center; font-weight: 600; }
+    .flow { color: var(--teal); font-weight: 700; }
+    .small { color: var(--muted); font-size: 7.6pt; }
+    .screenshot { height: 44mm; display: flex; align-items: center; justify-content: center; margin: 2mm 0; border: 1.5px dashed var(--orange); background: #fffaf3; color: #82551d; text-align: center; font-weight: 700; }
+    .footer { position: absolute; right: 17mm; bottom: 8mm; left: 17mm; display: flex; justify-content: space-between; color: var(--muted); font-size: 7.3pt; }
+    .page-no { color: var(--teal); font-weight: 700; }
+    code { color: #064e52; font-family: Consolas, monospace; font-size: 8pt; }
+    a { color: var(--teal); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <section class="page cover">
+    <div class="eyebrow">Développement mobile avancé · Année 3 · Sujet T1</div>
+    <h1>CampusEats<br>Rapport technique</h1>
+    <p class="lead">Application mobile de précommande et de retrait au restaurant universitaire.</p>
+    <div class="meta">
+      <p><strong>Périmètre :</strong> Flutter, API REST Node.js/Express, MongoDB, notifications FCM.</p>
+      <p><strong>Version du rapport :</strong> travail local préparé le 29 novembre 2026.</p>
+      <p><strong>Dépôt :</strong> github.com/Black-Queen-dev-alt/CampusEats</p>
+      <p><strong>État de validation local :</strong> API 18 tests ; Flutter 63 tests ; analyse Flutter sans issue ; APK release généré localement pour test.</p>
+      <p><strong>Équipe :</strong> Bougma Sadiata, Congo Anifatou, Kabore Océane et Compaore Salamata (Sali). Des captures réelles et certaines preuves de remise restent à joindre.</p>
+    </div>
+    <div class="footer"><span>CampusEats · Rapport technique</span><span class="page-no">01 / 12</span></div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">01 · Produit</div>
+    <h2>Problème, acteurs et parcours</h2>
+    <p>Les longues files à midi rendent le service du restaurant universitaire imprévisible. CampusEats déplace une partie du choix et de la réservation avant l’arrivée : l’étudiant consulte le menu, compose son panier, réserve un créneau de retrait et suit le statut de sa commande.</p>
+    <div class="grid">
+      <div class="card"><h3>Étudiant</h3><p>Compte étudiant, menu du jour et détails des plats, panier, sélection du créneau, historique et annulation avant l’échéance.</p></div>
+      <div class="card"><h3>Personnel</h3><p>Vue des commandes d’un créneau et progression contrôlée reçue → préparation → prête → retirée.</p></div>
+      <div class="card"><h3>Administrateur</h3><p>Gestion catalogue/photos, menus, créneaux, personnel et tableau de bord de synthèse.</p></div>
+      <div class="card"><h3>Fonctionnalité avancée</h3><p>Le backend envoie une notification FCM lorsque le statut passe à « ready » ; le parcours complet sur appareil reste à vérifier.</p></div>
+    </div>
+    <h3>Scénario nominal</h3>
+    <p class="flow">Connexion étudiant → menu et choix des plats → créneau encore ouvert → commande acceptée → préparation par le personnel → notification « prête » → retrait confirmé.</p>
+    <div class="screenshot">CAPTURE RÉELLE À INSÉRER<br>Menu étudiant sur téléphone</div>
+    <p class="small">Le cadre ci-dessus est un emplacement réservé, pas une capture de l’application. La soutenance demande l’installation et la démonstration sur un vrai téléphone.</p>
+    <div class="footer"><span>CampusEats · Rapport technique</span><span class="page-no">02 / 12</span></div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">02 · Architecture</div>
+    <h2>Architecture du système</h2>
+    <div class="diagram">Application Flutter<br>UI → BLoC/Cubit → use cases → interfaces repository → implémentations data / DTO / cache<br>↓ HTTPS + JSON<br>API Express 5 → routes → middleware → contrôleurs → services → modèles Mongoose<br>↓<br>MongoDB Atlas · Cloudinary · Firebase Cloud Messaging</div>
+    <p>L’application est organisée par fonctionnalité. Le domain définit les modèles, use cases et contrats de repository sans dépendre de Flutter ou Dio. La couche data appelle l’API, convertit DTO vers domain et transforme les erreurs à la frontière. La présentation consomme les résultats par BLoC/Cubit et ne porte pas les règles métier.</p>
+    <p>GetIt constitue la racine unique de composition. GoRouter observe le flux d’état d’authentification pour protéger les pages. Un client Dio principal ajoute les jetons ; un client Dio sans intercepteur est réservé au renouvellement. Le RefreshCoordinator évite plusieurs refresh simultanés.</p>
+    <h3>API</h3>
+    <p>Chaque ressource possède ses routes, schémas Zod, contrôleur/service et modèle Mongoose. Un middleware commun vérifie l’authentification et les rôles ; le gestionnaire d’erreurs central produit un format JSON unique.</p>
+    <h3>Choix conservés et adaptés du TP</h3>
+    <ul>
+      <li>Conservés : séparation en couches, interfaces de repository, validation, Failure, BLoC, injection et tests.</li>
+      <li>Adaptés au produit : stock journalier des plats, commandes avec snapshot du prix, réservations atomiques, plusieurs rôles et notifications métiers.</li>
+      <li>Communication : JSON/HTTPS plutôt que logique métier dans les widgets ou appels directs aux modèles.</li>
+    </ul>
+    <div class="footer"><span>CampusEats · Rapport technique</span><span class="page-no">03 / 12</span></div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">03 · Données et invariants</div>
+    <h2>Modèle de données et décisions</h2>
+    <table>
+      <thead><tr><th>Collection</th><th>Liens principaux</th><th>Décision et invariant</th></tr></thead>
+      <tbody>
+        <tr><td>User</td><td>Order, Device, RefreshToken</td><td>Email unique ; rôle parmi étudiant/personnel/admin ; password hash exclu des réponses.</td></tr>
+        <tr><td>Dish</td><td>Référencé par MenuItem et OrderLine</td><td>Prix entier en FCFA, allergènes et URL photo ; statut actif contrôlé.</td></tr>
+        <tr><td>Menu</td><td>MenuItem référence Dish</td><td>Date unique ; le sous-document contient disponibilité et stock journalier consommé.</td></tr>
+        <tr><td>TimeSlot</td><td>Référencé par Order</td><td>Capacité positive ; réservation conditionnelle ; index unique date + heure.</td></tr>
+        <tr><td>Order</td><td>User, Menu, TimeSlot, Dish</td><td>Snapshot nom/prix dans les lignes ; statut enum ; index utilisateur/date et créneau/statut.</td></tr>
+        <tr><td>Device</td><td>User</td><td>Un token FCM par utilisateur.</td></tr>
+        <tr><td>RefreshToken</td><td>User</td><td>Hash unique, révocation, expiration et index TTL.</td></tr>
+      </tbody>
+    </table>
+    <h3>Concurrence</h3>
+    <p>La réservation de créneau est un <code>findOneAndUpdate</code> filtré par <code>reservedCount &lt; capacity</code> et date/heure future. L’incrément est atomique. Le stock de menu suit une réservation conditionnelle. Si la création de commande échoue, les réservations déjà prises sont libérées. Le test d’intégration lance 50 réservations simultanées pour un créneau de capacité 9 et vérifie que seules 9 réussissent.</p>
+    <h3>Prix et annulation</h3>
+    <p>Le prix est calculé à partir du catalogue sur le serveur et figé dans chaque ligne de commande. L’annulation vérifie le propriétaire, le statut et l’heure de début du créneau puis libère les compteurs sans permettre une valeur négative.</p>
+    <div class="footer"><span>CampusEats · Rapport technique</span><span class="page-no">04 / 12</span></div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">04 · Sécurité</div>
+    <h2>Authentification et contrôle d’accès</h2>
+    <div class="diagram">Mot de passe → Argon2 → access JWT court + refresh aléatoire<br>Refresh stocké sous forme de hash → usage unique/révocation → nouveau couple de jetons</div>
+    <ul>
+      <li>Les mots de passe sont hachés via Argon2 ; l’inscription publique crée uniquement un compte étudiant.</li>
+      <li>L’access token est court (15 minutes par défaut). Le refresh token est aléatoire, haché en base, rotatif et révocable. La déconnexion révoque le refresh fourni.</li>
+      <li>Les paramètres d’environnement sont validés au démarrage ; les secrets JWT doivent mesurer au moins 32 caractères.</li>
+      <li>Helmet est activé, l’authentification est limitée à 100 requêtes / 15 minutes et le JSON entrant est plafonné à 10 Ko.</li>
+      <li>Zod valide les body, paramètres et filtres ; les clés inconnues sont supprimées. Les erreurs utilisent un format commun.</li>
+      <li>Les listes utilisent pagination avec limite maximale 50 ; les rôles sont contrôlés par middleware et les commandes filtrées par le propriétaire.</li>
+    </ul>
+    <h3>Exemples d’autorisation par ressource</h3>
+    <table>
+      <thead><tr><th>Action</th><th>Contrôle</th></tr></thead>
+      <tbody>
+        <tr><td>Lire/annuler une commande</td><td>Étudiant authentifié et studentId correspondant ; une commande d’un autre utilisateur est inaccessible.</td></tr>
+        <tr><td>Modifier un statut de commande</td><td>Personnel ou admin seulement ; transitions de statut vérifiées côté serveur.</td></tr>
+        <tr><td>Gérer plats, menus, créneaux, personnel</td><td>Admin seulement.</td></tr>
+        <tr><td>Consulter commande par créneau</td><td>Personnel ou admin ; accès protégé par rôle.</td></tr>
+        <tr><td>Modifier son profil</td><td>Utilisateur authentifié ; nom, téléphone et photo modifiables ; rôle et e-mail non modifiables depuis le profil.</td></tr>
+      </tbody>
+    </table>
+    <div class="footer"><span>CampusEats · Rapport technique</span><span class="page-no">05 / 12</span></div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">05 · Risques API</div>
+    <h2>Risques OWASP API pertinents</h2>
+    <table>
+      <thead><tr><th>Risque</th><th>Scénario</th><th>Protection observée dans le projet</th><th>Preuve à montrer</th></tr></thead>
+      <tbody>
+        <tr><td>BOLA / accès objet</td><td>Lire ou annuler la commande d’un autre étudiant.</td><td>Requêtes de détail/annulation filtrées par id et studentId.</td><td>Test d’intégration étudiant A/B dans auth-orders.</td></tr>
+        <tr><td>Authentification défaillante</td><td>Vol ou réutilisation d’un jeton.</td><td>Argon2, JWT à courte durée, hash refresh, rotation à usage unique et révocation.</td><td>Tests refresh concurrent et après logout.</td></tr>
+        <tr><td>Autorisation fonctionnelle</td><td>Un étudiant appelle une route admin ou cuisine.</td><td>Middleware de rôle sur les opérations admin et personnel.</td><td>Tests d’accès refusé et démonstration des rôles.</td></tr>
+        <tr><td>Propriété objet excessive</td><td>Promouvoir son compte en admin via le body.</td><td>Inscription force le rôle étudiant ; Zod supprime les champs inconnus.</td><td>Test d’inscription avec role admin et champ extra.</td></tr>
+        <tr><td>Consommation de ressources</td><td>Gros corps ou énumération sans limite.</td><td>Body 10 Ko, rate limit auth, page maximale 50 et filtres validés.</td><td>Test 413 et assertions pagination.</td></tr>
+        <tr><td>Configuration incorrecte</td><td>Secrets manquants ou erreurs trop détaillées.</td><td>Validation env au démarrage, Helmet et gestionnaire d’erreurs central.</td><td>Configuration .env.example et tests bootstrap.</td></tr>
+        <tr><td>Intégrité métier</td><td>Survente de capacité/stock ou prix client manipulé.</td><td>Réservation atomique et calcul de prix serveur avec snapshot.</td><td>Test de 50 réservations concurrentes.</td></tr>
+      </tbody>
+    </table>
+    <div class="note"><strong>Limite de portée :</strong> ce tableau relie des risques aux contrôles observés dans le dépôt ; il ne constitue pas un audit de sécurité indépendant ni une preuve de configuration de production.</div>
+    <h3>Secrets et configuration</h3>
+    <p>Les identifiants MongoDB, JWT, Cloudinary et Firebase doivent rester dans l’environnement privé de déploiement. Les fichiers d’identifiants Firebase ne doivent pas être commités. Cloudinary doit être configuré pour que l’upload de photos fonctionne réellement en production.</p>
+    <div class="footer"><span>CampusEats · Rapport technique</span><span class="page-no">06 / 12</span></div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">06 · Gestion d’état 1</div>
+    <h2>OrdersBloc : commandes et annulation optimiste</h2>
+    <table>
+      <thead><tr><th>Événement</th><th>États / résultat</th><th>Transformer / règle</th></tr></thead>
+      <tbody>
+        <tr><td>OrdersRequested</td><td>Loading → Empty / Failure / ListLoaded</td><td>Pagination initialisée à page 1.</td></tr>
+        <tr><td>LoadNextOrdersPage</td><td>ListLoaded(isLoadingMore) → liste complétée</td><td>droppable ; ignore les pages concurrentes.</td></tr>
+        <tr><td>CreateOrderRequested</td><td>Submitting → Created / Failure / SlotConflict</td><td>droppable ; conflit de créneau identifié par code serveur.</td></tr>
+        <tr><td>OrderDetailsRequested</td><td>Loading → OrderDetailLoaded / Failure</td><td>Chargement du détail par identifiant.</td></tr>
+        <tr><td>CancelOrderRequested</td><td>Détail annulé provisoirement → succès serveur ou restauration avec Failure</td><td>droppable ; snapshot sauvegardé pour rollback.</td></tr>
+      </tbody>
+    </table>
+    <h3>Pourquoi l’annulation optimiste</h3>
+    <p>L’interface reflète immédiatement l’action en marquant la commande annulée et en désactivant le bouton pendant l’appel. Si l’API refuse, le Bloc réémet le snapshot intact avec l’erreur, ce qui restaure les données visibles. La confirmation définitive ne remplace le snapshot qu’après succès serveur.</p>
+    <h3>Pourquoi un Bloc</h3>
+    <p>Les événements décrivent des opérations métier distinctes et asynchrones : pagination, création, détail et annulation. Le transformer <code>droppable()</code> empêche des doublons d’action critiques lorsque l’utilisateur tape plusieurs fois pendant une requête.</p>
+    <p class="small">Tests correspondants : commandes créées seulement après succès, conflit 409, pagination concurrente ignorée et restauration de l’état si l’annulation échoue.</p>
+    <div class="footer"><span>CampusEats · Rapport technique</span><span class="page-no">07 / 12</span></div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">07 · Gestion d’état 2</div>
+    <h2>MenuBloc : cache puis réseau</h2>
+    <div class="diagram">MenuRequested(date)<br>→ lecture cache local<br>→ contenu cache marqué « actualisation » si disponible<br>→ requête API<br>→ contenu réseau + mise à jour cache<br>→ en cas de panne : cache horodaté / état erreur</div>
+    <table>
+      <thead><tr><th>État</th><th>Usage dans l’interface</th></tr></thead>
+      <tbody>
+        <tr><td>MenuLoading</td><td>Premier chargement ou date sélectionnée sans donnée prête.</td></tr>
+        <tr><td>MenuLoaded(isRefreshing)</td><td>Menu disponible, éventuellement déjà depuis le cache pendant l’actualisation.</td></tr>
+        <tr><td>MenuEmpty</td><td>Aucun menu publié pour la date demandée.</td></tr>
+        <tr><td>MenuOfflineLoaded</td><td>Dernier menu en cache, avec date de dernière mise à jour.</td></tr>
+        <tr><td>MenuFailure</td><td>Erreur explicite et action de réessai lorsqu’aucune donnée exploitable n’existe.</td></tr>
+      </tbody>
+    </table>
+    <p>Le numéro de requête empêche une réponse ancienne de remplacer le menu d’une date plus récente. Le repository convertit les erreurs réseau/format en Failure et distingue une absence de menu (404) d’une panne réseau.</p>
+    <h3>Autres événements concurrents</h3>
+    <p>La pagination et la création/annulation d’une commande utilisent <code>droppable()</code>. Le chargement de créneaux utilise <code>restartable()</code> pour abandonner le traitement précédent lorsque la date change. Le panier est porté par un Cubit simple, adapté à des mutations locales synchrones.</p>
+    <h3>Architecture de l’interface</h3>
+    <p>Les widgets affichent des états distincts et délèguent les actions aux blocs. Les DTO sont décodés dans data, les entités restent indépendantes de Flutter et l’injection assemble les dépendances dans une racine unique.</p>
+    <div class="footer"><span>CampusEats · Rapport technique</span><span class="page-no">08 / 12</span></div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">08 · Tests et intégration continue</div>
+    <h2>Vérifications exécutées</h2>
+    <table>
+      <thead><tr><th>Commande</th><th>Résultat local</th><th>Portée</th></tr></thead>
+      <tbody>
+        <tr><td><code>api: npm run lint</code></td><td>Réussi</td><td>TypeScript sans émission.</td></tr>
+        <tr><td><code>api: npm run build</code></td><td>Réussi</td><td>Compilation TypeScript.</td></tr>
+        <tr><td><code>api: npm test</code></td><td>18 tests / 5 fichiers passés</td><td>Auth, profil, commandes, catalogue, menus, bootstrap, concurrence MongoDB.</td></tr>
+        <tr><td><code>mobile: flutter analyze</code></td><td>Aucune issue</td><td>Analyse statique Flutter stable 3.50.</td></tr>
+        <tr><td><code>mobile: flutter test</code></td><td>63 tests passés</td><td>Blocs/cubits, DTO, erreurs, cache, navigation, profil et widgets.</td></tr>
+        <tr><td><code>mobile: dart format --output=none --set-exit-if-changed .</code></td><td>Réussi</td><td>124 fichiers vérifiés, aucun changement.</td></tr>
+        <tr><td><code>flutter build apk --release</code></td><td>Réussi</td><td>APK 54,1 Mo ; mode release, signature de développement pour test.</td></tr>
+      </tbody>
+    </table>
+    <p>Des suites bloc/cubit couvrent DashboardCubit, StaffBloc et ProfileCubit, y compris le téléversement d’une photo de profil, chacune couvrant des chemins de succès et d’échec/validation. Le README mobile est synchronisé au nombre de 63 tests.</p>
+    <h3>CI</h3>
+    <p>Le workflow GitHub Actions exécute sur les pushes et pull requests : API Node 24 (npm ci, typecheck, build, tests) et application Flutter (format, analyze, tests). Les mêmes commandes sont à vérifier localement avant publication ; le résultat distant sera visible dans GitHub Actions après le push.</p>
+    <div class="note"><strong>À vérifier après publication :</strong> confirmer un run vert dans GitHub Actions. Un build release a aussi produit des avertissements Android/Kotlin de migration future, distincts des issues Flutter Analyze.</div>
+    <div class="footer"><span>CampusEats · Rapport technique</span><span class="page-no">09 / 12</span></div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">09 · Fonctionnalité avancée</div>
+    <h2>Notifications push FCM</h2>
+    <div class="diagram">Android Firebase Messaging → POST /devices (token lié à User)<br>Personnel passe Order à ready → API cherche Device du propriétaire<br>→ Firebase Admin envoie title/body + data.orderId<br>→ tap sur notification → route Flutter /orders/:id</div>
+    <p>Le service Flutter demande la permission après authentification, enregistre le token et le renvoie à l’API lors de son renouvellement. Les notifications reçues au premier plan et celles ouvertes depuis l’arrière-plan sont traitées. Une notification ouverte avant restauration de session garde une route en attente.</p>
+    <p>Le backend n’envoie la notification qu’au passage au statut « ready ». Une erreur FCM est journalisée sans transformer la mise à jour métier en échec. La notification contient l’identifiant de commande nécessaire au deep link.</p>
+    <h3>Configuration et test de bout en bout</h3>
+    <ul>
+      <li>Firebase Admin doit être configuré côté serveur et le token du téléphone enregistré.</li>
+      <li>Le build Android présenté doit disposer de la configuration Firebase Android privée. Aucun fichier de service ni secret ne doit être ajouté au dépôt.</li>
+      <li>Aucun <code>google-services.json</code> n’était présent dans l’arbre local au moment du build ; le support FCM de cet APK n’a donc pas été vérifié sur téléphone. Ne pas ajouter de clé Firebase au dépôt.</li>
+      <li>Le point de santé Render a répondu <code>{"status":"ok"}</code> lors de la dernière vérification. Vérifier à nouveau l’URL avant la démonstration, car l’hébergement peut sortir de veille.</li>
+    </ul>
+    <div class="screenshot">CAPTURE RÉELLE À INSÉRER<br>Notification FCM et écran de commande prête</div>
+    <div class="footer"><span>CampusEats · Rapport technique</span><span class="page-no">10 / 12</span></div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">10 · Retour d’expérience</div>
+    <h2>Trois décisions à améliorer aujourd’hui</h2>
+    <div class="card">
+      <h3>1. Mettre la CI en place plus tôt et sur tous les changements</h3>
+      <p>Le workflow vérifiait précédemment Flutter seulement et ciblait deux branches. Une CI monorepo systématique (API + app) aurait détecté plus tôt les incompatibilités de dépendances, les erreurs Dart et les tests en échec.</p>
+    </div>
+    <div class="card">
+      <h3>2. Définir les contrats API et les erreurs avant le travail parallèle</h3>
+      <p>Les DTO, prix entiers, statuts et règles de pagination doivent être documentés et testés dès le début. Cela réduit les conversions implicites et les divergences entre client, API et documentation.</p>
+    </div>
+    <div class="card">
+      <h3>3. Préparer l’environnement de démo et la release à chaque jalon</h3>
+      <p>Configurer Firebase, le déploiement, les comptes de démonstration et la signature dans un environnement sûr dès le squelette fonctionnel. Construire et installer régulièrement une release évite de découvrir tard une dépendance machine/Android.</p>
+    </div>
+    <h3>Limites connues</h3>
+    <ul>
+      <li>L’APK a été compilé en release mais utilise actuellement la configuration de signature debug ; ne pas la publier sur un store.</li>
+      <li>L’APK a été installée et ouverte sur un téléphone Android 13 ; un parcours complet authentifié de bout en bout reste à démontrer.</li>
+      <li>Le parcours réel de notification FCM reste à valider sur un appareil configuré ; la disponibilité de production doit être recontrôlée avant la démonstration.</li>
+      <li>Les captures d’écran du produit doivent remplacer les emplacements du présent rapport.</li>
+    </ul>
+    <div class="footer"><span>CampusEats · Rapport technique</span><span class="page-no">11 / 12</span></div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">11 · Contributions et preuves</div>
+    <h2>Répartition du travail et éléments à finaliser</h2>
+    <table>
+      <thead><tr><th>Membre</th><th>Responsabilité principale</th></tr></thead>
+      <tbody>
+        <tr><td>Bougma Sadiata</td><td>API</td></tr>
+        <tr><td>Congo Anifatou</td><td>Application mobile</td></tr>
+        <tr><td>Kabore Océane</td><td>Design</td></tr>
+        <tr><td>Compaore Salamata (Sali)</td><td>Tests et autres tâches du projet</td></tr>
+      </tbody>
+    </table>
+    <p class="small">Les rôles indiquent les responsabilités principales, pas des contributions exclusives : les quatre membres ont travaillé dans chacune des quatre parties. L’équipe a utilisé Git pour partager et intégrer les changements, et s’est réunie pour prendre certaines décisions. L’historique Git constitue une trace de collaboration, mais ne résume pas à lui seul la répartition réelle du travail.</p>
+    <div class="note"><strong>À finaliser avant remise :</strong> joindre de vraies captures d’écran et enregistrer la vidéo de démonstration demandée ; confirmer le run CI après publication et revalider l’API avant la présentation. Ajouter l’URL du tableau de tâches et inviter l’enseignant si ce point fait partie des exigences du cours.</div>
+    <p><strong>Sources de travail :</strong> README API, API.md, modèle de données, services Orders/TimeSlots, blocs Flutter, tests API/mobile, workflow GitHub Actions et historique Git du dépôt.</p>
+    <div class="footer"><span>CampusEats · Rapport technique</span><span class="page-no">12 / 12</span></div>
+  </section>
+</body>
+</html>

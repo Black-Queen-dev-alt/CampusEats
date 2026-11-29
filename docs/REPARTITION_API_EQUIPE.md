@@ -2,6 +2,8 @@
 **Version :** 1.0 | **Stack :** Node.js 24 + Express 5 + MongoDB (Mongoose) + TypeScript  
 **Objectif :** Développer l'API complète à 4 en parallèle, sans conflit Git et en respectant 100 % des exigences académiques.
 
+> **Contexte de l'équipe :** Bougma Sadiata avait la responsabilité principale de l'API, Congo Anifatou de l'application mobile, Kabore Océane du design et Compaore Salamata (Sali) des tests et autres tâches. Ces responsabilités n'étaient pas exclusives : les quatre membres ont travaillé dans les quatre parties, partagé les changements avec Git et tenu des réunions pour certaines décisions. Les fiches Développeur 1 à 4 ci-dessous sont un découpage fonctionnel possible des modules API, pas une attribution individuelle exhaustive.
+
 ---
 
 ## 🎯 1. RÈGLES DU JEU COMMUNES (À LIRE PAR TOUS)

@@ -17,12 +17,12 @@ void main() {
     remote = MockKitchenRemoteDataSource();
   });
 
-  final order = OrderDto(
+  const order = OrderDto(
     id: '1',
     number: 'CE-1',
     timeSlotId: 'slot-1',
     timeSlotLabel: '12:00 - 12:15',
-    items: const [],
+    items: [],
     total: 0,
     status: 'received',
   );

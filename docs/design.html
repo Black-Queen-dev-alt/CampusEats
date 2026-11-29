@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>CampusEats — Document de conception</title>
+  <style>
+    @page { size: A4; margin: 0; }
+    :root { --ink: #153638; --teal: #087f78; --deep: #064e52; --orange: #e8872d; --muted: #587276; --line: #d7e7e3; --paper: #f3f8f6; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); font: 9.5pt/1.35 "Segoe UI", Arial, sans-serif; }
+    .page { position: relative; width: 210mm; height: 297mm; padding: 17mm 17mm 19mm; overflow: hidden; page-break-after: always; background: white; }
+    .page:last-child { page-break-after: auto; }
+    .eyebrow { color: var(--teal); font-size: 8pt; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; }
+    h1 { margin: 0 0 7mm; color: var(--deep); font-size: 30pt; line-height: 1.05; }
+    h2 { margin: 0 0 5mm; color: var(--deep); font-size: 20pt; line-height: 1.1; }
+    h3 { margin: 4mm 0 2mm; color: var(--teal); font-size: 11pt; }
+    p { margin: 0 0 3mm; }
+    ul, ol { margin: 2mm 0 3mm; padding-left: 5mm; }
+    li { margin: 0 0 1.3mm; }
+    .lead { max-width: 150mm; color: var(--muted); font-size: 13pt; line-height: 1.35; }
+    .cover { display: flex; flex-direction: column; justify-content: center; background: linear-gradient(145deg, #f8fcfa, #eaf5f2); }
+    .cover h1 { max-width: 150mm; font-size: 36pt; }
+    .cover .meta { margin-top: 15mm; padding-top: 5mm; border-top: 1px solid var(--line); color: var(--muted); }
+    .pill { display: inline-block; margin: 1mm 1mm 1mm 0; padding: 1.3mm 3mm; border: 1px solid #a9d8d0; border-radius: 20mm; color: var(--deep); font-size: 8pt; font-weight: 700; }
+    .note { margin: 3mm 0; padding: 3mm 4mm; border-left: 3px solid var(--orange); background: #fff7ec; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+    .card { padding: 3mm; border: 1px solid var(--line); border-radius: 3mm; background: var(--paper); }
+    .card h3 { margin-top: 0; }
+    table { width: 100%; margin: 2mm 0 3mm; border-collapse: collapse; font-size: 7.7pt; }
+    th { background: var(--deep); color: white; text-align: left; }
+    th, td { padding: 1.6mm 1.8mm; border: 1px solid var(--line); vertical-align: top; }
+    tr:nth-child(even) td { background: var(--paper); }
+    .diagram { margin: 3mm 0; padding: 4mm; border: 1px solid var(--line); border-radius: 3mm; background: var(--paper); text-align: center; font-weight: 600; }
+    .flow { color: var(--teal); font-weight: 700; }
+    .small { color: var(--muted); font-size: 8pt; }
+    .wire { padding: 3mm; border: 1px solid #a9d8d0; border-radius: 3mm; background: white; }
+    .wire .bar { margin: -3mm -3mm 2mm; padding: 2mm 3mm; background: var(--deep); color: white; font-weight: 700; }
+    .wire .row { margin: 1.5mm 0; padding: 1.5mm; border: 1px solid var(--line); background: var(--paper); }
+    .footer { position: absolute; right: 17mm; bottom: 8mm; left: 17mm; display: flex; justify-content: space-between; color: var(--muted); font-size: 7.5pt; }
+    .page-no { color: var(--teal); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <section class="page cover">
+    <div class="eyebrow">Développement mobile avancé · Année 3 · Sujet T1</div>
+    <h1>CampusEats<br>Document de conception</h1>
+    <p class="lead">Précommander un repas au restaurant universitaire, choisir son créneau de retrait et suivre la commande sans attendre dans la file.</p>
+    <div style="margin-top:8mm">
+      <span class="pill">Flutter · BLoC</span><span class="pill">Node.js 24 · Express 5</span><span class="pill">MongoDB · Mongoose</span><span class="pill">FCM</span>
+    </div>
+    <div class="meta">
+      <p><strong>Version de travail :</strong> 1.0 · 29 novembre 2026</p>
+      <p><strong>Dépôt :</strong> github.com/Black-Queen-dev-alt/CampusEats</p>
+      <p><strong>Équipe :</strong> Bougma Sadiata, Congo Anifatou, Kabore Océane et Compaore Salamata (Sali).</p>
+      <p><strong>Document :</strong> user stories, données, API, architecture, maquettes, navigation et risques.</p>
+    </div>
+    <div class="footer"><span>CampusEats · Document de conception</span><span class="page-no">01 / 08</span></div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">01 · Produit et utilisateurs</div>
+    <h2>Le problème et la réponse produit</h2>
+    <p>À midi, l’affluence au restaurant universitaire crée une longue attente et rend la disponibilité des plats difficile à anticiper. CampusEats permet de consulter le menu, commander à l’avance et réserver un créneau limité. Le personnel suit les commandes par créneau et l’administration maintient le catalogue, les menus et les capacités.</p>
+    <div class="grid">
+      <div class="card"><h3>Étudiant</h3><p>Consulte le menu du jour, commande des plats disponibles, réserve une place, suit son statut et annule dans les délais autorisés.</p></div>
+      <div class="card"><h3>Personnel</h3><p>Consulte les commandes d’un créneau et fait avancer leur statut jusqu’à « prête » puis « retirée ».</p></div>
+      <div class="card"><h3>Administrateur</h3><p>Gère les plats, les photos, les menus, les créneaux, les comptes du personnel et les indicateurs du tableau de bord.</p></div>
+      <div class="card"><h3>Contraintes métier</h3><p>La capacité et le stock ne peuvent pas être dépassés en concurrence. Un étudiant ne consulte que ses commandes. Les transitions d’état sont contrôlées par l’API.</p></div>
+    </div>
+    <h3>Objectifs mesurables</h3>
+    <ul>
+      <li>Réserver une commande et son créneau à travers un parcours mobile court.</li>
+      <li>Maintenir des invariants serveur pour le stock et la capacité, même sous requêtes simultanées.</li>
+      <li>Fournir au personnel une vue opérationnelle par date et créneau.</li>
+      <li>Rendre visibles le chargement, l’absence de données, l’erreur et le contenu dans l’application.</li>
+    </ul>
+    <div class="note"><strong>Hypothèses :</strong> le retrait se fait au restaurant ; le paiement en ligne n’est pas inclus dans le périmètre actuel. Les montants sont gérés en entiers FCFA.</div>
+    <div class="footer"><span>CampusEats · Document de conception</span><span class="page-no">02 / 08</span></div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">02 · User stories</div>
+    <h2>Parcours priorisés</h2>
+    <table>
+      <thead><tr><th>Priorité</th><th>En tant que…</th><th>Je veux…</th><th>Afin de…</th></tr></thead>
+      <tbody>
+        <tr><td>Must</td><td>Étudiant</td><td>Créer un compte et me connecter</td><td>Accéder à mes commandes et au menu.</td></tr>
+        <tr><td>Must</td><td>Étudiant</td><td>Consulter le menu d’une date</td><td>Choisir parmi les plats publiés.</td></tr>
+        <tr><td>Must</td><td>Étudiant</td><td>Filtrer les plats et voir allergènes/prix</td><td>Choisir un repas adapté.</td></tr>
+        <tr><td>Must</td><td>Étudiant</td><td>Composer une commande et choisir un créneau</td><td>Réserver un retrait précis.</td></tr>
+        <tr><td>Must</td><td>Étudiant</td><td>Voir l’historique et le statut</td><td>Savoir quand récupérer le repas.</td></tr>
+        <tr><td>Must</td><td>Étudiant</td><td>Annuler avant l’échéance</td><td>Libérer le stock et la capacité réservés.</td></tr>
+        <tr><td>Must</td><td>Personnel</td><td>Voir les commandes d’un créneau</td><td>Préparer les repas dans l’ordre.</td></tr>
+        <tr><td>Must</td><td>Personnel</td><td>Avancer le statut d’une commande</td><td>Informer le client du traitement.</td></tr>
+        <tr><td>Must</td><td>Administrateur</td><td>Créer et modifier les plats et menus</td><td>Publier le catalogue journalier.</td></tr>
+        <tr><td>Must</td><td>Administrateur</td><td>Créer des créneaux avec une capacité</td><td>Limiter les retraits simultanés.</td></tr>
+        <tr><td>Should</td><td>Administrateur</td><td>Voir une synthèse d’activité</td><td>Suivre commandes, menus et créneaux.</td></tr>
+        <tr><td>Should</td><td>Étudiant</td><td>Recevoir une notification quand le repas est prêt</td><td>Se présenter au bon moment.</td></tr>
+        <tr><td>Could</td><td>Étudiant</td><td>Consulter le dernier menu en cache hors ligne</td><td>Garder l’information si le réseau coupe.</td></tr>
+        <tr><td>Could</td><td>Administrateur</td><td>Ajouter une photo à un plat</td><td>Rendre le catalogue plus clair.</td></tr>
+      </tbody>
+    </table>
+    <p class="small">Critères transversaux : contrôles de rôle côté serveur, validation d’entrée, erreurs explicites, pagination plafonnée et états d’interface accessibles.</p>
+    <div class="footer"><span>CampusEats · Document de conception</span><span class="page-no">03 / 08</span></div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">03 · Modèle de données</div>
+    <h2>Collections et relations</h2>
+    <div class="diagram">
+      User 1 ── * Order * ── 1 Menu<br>
+      Order * ── 1 TimeSlot · OrderLine * ── 1 Dish<br>
+      Menu 1 ── * MenuItem * ── 1 Dish<br>
+      User 1 ── 0..1 Device · User 1 ── * RefreshToken
+    </div>
+    <table>
+      <thead><tr><th>Collection</th><th>Champs principaux</th><th>Relations / contraintes</th></tr></thead>
+      <tbody>
+        <tr><td>User</td><td>email, password hash, fullName, role, status, phone</td><td>Rôles etudiant/personnel/admin ; email unique ; jamais de mot de passe dans la réponse API.</td></tr>
+        <tr><td>Dish</td><td>name, description, priceInFcfa, category, photoUrl, allergens, isVegetarian, isActive</td><td>Prix entier ; index de recherche/catégorie/état actif.</td></tr>
+        <tr><td>Menu</td><td>date, items[], isPublished</td><td>Date unique ; chaque item référence un Dish et embarque disponibilité et stock journalier.</td></tr>
+        <tr><td>TimeSlot</td><td>date, startTime, endTime, capacity, reservedCount</td><td>Index unique date + heure ; capacité entière positive.</td></tr>
+        <tr><td>Order</td><td>studentId, slotId, menuId, lines[], status, timestamps</td><td>Ligne conserve dishId, quantité, nom et prix au moment de la commande.</td></tr>
+        <tr><td>Device</td><td>userId, fcmToken</td><td>Un enregistrement par utilisateur ; jeton utilisé pour FCM.</td></tr>
+        <tr><td>RefreshToken</td><td>userId, tokenHash, expiresAt, revoked</td><td>Jeton stocké haché ; index unique hash et index TTL sur expiration.</td></tr>
+      </tbody>
+    </table>
+    <h3>Relations référencées et sous-documents</h3>
+    <p>Les menus et commandes référencent les ressources partagées (plats, utilisateurs, créneaux). Les items du menu et les lignes de commande sont embarqués : ils appartiennent à leur parent et les lignes de commande conservent le nom et le prix historiques même si le catalogue change ensuite.</p>
+    <div class="footer"><span>CampusEats · Document de conception</span><span class="page-no">04 / 08</span></div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">04 · Invariants et API</div>
+    <h2>Invariants serveur et endpoints</h2>
+    <table>
+      <thead><tr><th>Méthode / chemin</th><th>Rôle</th><th>Succès</th><th>Erreurs métier principales</th></tr></thead>
+      <tbody>
+        <tr><td>POST /auth/register</td><td>Public</td><td>201</td><td>400, 409 email existant, 422</td></tr>
+        <tr><td>POST /auth/login</td><td>Public</td><td>200</td><td>401 identifiants, 403 suspendu, 429</td></tr>
+        <tr><td>POST /auth/refresh</td><td>Public + refresh token</td><td>200</td><td>401 jeton expiré/réutilisé</td></tr>
+        <tr><td>POST /auth/logout</td><td>Public + refresh token</td><td>204</td><td>400 requête invalide</td></tr>
+        <tr><td>GET /me · PATCH /me</td><td>Authentifié</td><td>200</td><td>401, 422 ; rôle non modifiable</td></tr>
+        <tr><td>POST /admin/users</td><td>Admin</td><td>201</td><td>403, 409 email existant, 422</td></tr>
+        <tr><td>PATCH /admin/users/:id/status</td><td>Admin</td><td>200</td><td>403, 404, 422</td></tr>
+        <tr><td>GET /dishes?page=&amp;limit=&amp;search=</td><td>Authentifié</td><td>200</td><td>401, 422 ; page plafonnée à 50</td></tr>
+        <tr><td>POST /dishes · PATCH /dishes/:id</td><td>Admin</td><td>201 / 200</td><td>403, 404, 422</td></tr>
+        <tr><td>POST /dishes/image</td><td>Admin</td><td>200</td><td>403, 413, 422, configuration Cloudinary absente</td></tr>
+        <tr><td>GET /menus?date=… · POST /menus</td><td>Authentifié / Admin</td><td>200 / 201</td><td>401, 403, 409 doublon, 422</td></tr>
+        <tr><td>PATCH /menus/:id</td><td>Admin</td><td>200</td><td>403, 404, 422</td></tr>
+      </tbody>
+    </table>
+    <p class="small">Les erreurs suivent un format commun { success:false, error:{ code, message, details } }. Les body, paramètres et filtres sont validés par Zod ; les clés inconnues sont supprimées.</p>
+    <div class="footer"><span>CampusEats · Document de conception</span><span class="page-no">05 / 08</span></div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">05 · API, rôles et concurrence</div>
+    <h2>Commandes et autorisations</h2>
+    <table>
+      <thead><tr><th>Méthode / chemin</th><th>Rôle</th><th>Succès</th><th>Règle appliquée</th></tr></thead>
+      <tbody>
+        <tr><td>GET /time-slots?date=…</td><td>Authentifié</td><td>200</td><td>Liste paginée ; places restantes calculées.</td></tr>
+        <tr><td>POST /time-slots</td><td>Admin</td><td>201</td><td>Création ; index unique date + heure.</td></tr>
+        <tr><td>PATCH /time-slots/:id</td><td>Admin</td><td>200</td><td>Capacité ne descend pas sous les réservations.</td></tr>
+        <tr><td>POST /orders</td><td>Étudiant</td><td>201</td><td>Vérifie menu, plat, date et stock ; réserve atomiquement le créneau.</td></tr>
+        <tr><td>GET /orders</td><td>Étudiant</td><td>200</td><td>Filtre toujours par l’identifiant du demandeur.</td></tr>
+        <tr><td>GET /orders/:id</td><td>Étudiant propriétaire</td><td>200</td><td>Recherche par id ET studentId ; sinon 404.</td></tr>
+        <tr><td>POST /orders/:id/cancel</td><td>Étudiant propriétaire</td><td>200</td><td>Échéance vérifiée ; libère stock et place une seule fois.</td></tr>
+        <tr><td>GET /time-slots/:id/orders</td><td>Personnel / Admin</td><td>200</td><td>Vue d’un créneau, filtre statut et pagination.</td></tr>
+        <tr><td>PATCH /orders/:id/status</td><td>Personnel / Admin</td><td>200</td><td>Transitions autorisées uniquement ; notification sur « ready ».</td></tr>
+        <tr><td>POST /devices</td><td>Authentifié</td><td>201</td><td>Associe le token FCM à l’utilisateur connecté.</td></tr>
+        <tr><td>GET /health</td><td>Public</td><td>200</td><td>Vérification de disponibilité.</td></tr>
+      </tbody>
+    </table>
+    <div class="grid">
+      <div class="card"><h3>Capacité</h3><p>Une mise à jour MongoDB conditionnelle incrémente reservedCount seulement si reservedCount &lt; capacity et que le créneau n’est pas passé. L’annulation décrémente uniquement si la valeur est supérieure à zéro.</p></div>
+      <div class="card"><h3>Prix historique</h3><p>Le nom et le prix FCFA du plat sont copiés dans chaque ligne au moment où la commande est créée. Le client ne détermine pas le montant facturé.</p></div>
+    </div>
+    <div class="footer"><span>CampusEats · Document de conception</span><span class="page-no">06 / 08</span></div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">06 · Application et maquettes</div>
+    <h2>Navigation et écrans clés</h2>
+    <div class="diagram">Session non vérifiée → écran d’attente · Visiteur → accueil/connexion · Étudiant → Menu → Plat → Panier → Créneau → Commande · Personnel → Cuisine · Admin → Tableau de bord → Gestion / Paramètres</div>
+    <div class="grid">
+      <div class="wire">
+        <div class="bar">Menu du jour · Étudiant</div>
+        <div class="row">Date sélectionnée : aujourd’hui</div>
+        <div class="row">Catégories : Tout · Entrée · Plat · Dessert</div>
+        <div class="row">[Photo] Plat du jour · prix · allergènes</div>
+        <div class="row">État : chargement / vide / erreur-réessayer / contenu</div>
+        <div class="row">Bouton : Voir le panier</div>
+      </div>
+      <div class="wire">
+        <div class="bar">Créneau et confirmation</div>
+        <div class="row">Résumé commande · lignes et total</div>
+        <div class="row">Créneaux : heure · places restantes</div>
+        <div class="row">Confirmation après succès serveur</div>
+        <div class="row">Erreur 409/422 près du champ concerné</div>
+      </div>
+      <div class="wire">
+        <div class="bar">Cuisine · Personnel</div>
+        <div class="row">Date / créneau sélectionné</div>
+        <div class="row">Commandes reçues · nom · détails</div>
+        <div class="row">Actions : Préparer → Prête → Retirée</div>
+        <div class="row">Rafraîchir et états vide/erreur</div>
+      </div>
+      <div class="wire">
+        <div class="bar">Dashboard · Admin</div>
+        <div class="row">Indicateurs commandes / menus / créneaux</div>
+        <div class="row">Évolution quotidienne · commandes récentes</div>
+        <div class="row">Gestion : plats · menus · commandes · personnel</div>
+        <div class="row">Paramètres accessibles séparément</div>
+      </div>
+    </div>
+    <p class="small"><strong>Maquettes fonctionnelles :</strong> ces wireframes décrivent les écrans et leurs états ; ils ne sont pas des captures de l’application. Ajouter des captures réelles au rapport final après installation sur téléphone.</p>
+    <div class="footer"><span>CampusEats · Document de conception</span><span class="page-no">07 / 08</span></div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">07 · Architecture et plan</div>
+    <h2>Architecture, répartition et risques</h2>
+    <div class="diagram">Flutter : présentation (BLoC/Cubit) → domain (use cases, repository contracts, Failure) → data (DTO, sources, repository impl.) → API client<br>API : routes → contrôleurs → services → modèles Mongoose → MongoDB</div>
+    <p><strong>Composition Flutter :</strong> GetIt est la racine d’injection ; go_router observe l’état d’authentification ; Dio ajoute le token et coordonne un refresh concurrent-safe. Le menu utilise cache local puis réseau.</p>
+    <table>
+      <thead><tr><th>Membre</th><th>Responsabilité principale</th></tr></thead>
+      <tbody>
+        <tr><td>Bougma Sadiata</td><td>API</td></tr>
+        <tr><td>Congo Anifatou</td><td>Application mobile</td></tr>
+        <tr><td>Kabore Océane</td><td>Design</td></tr>
+        <tr><td>Compaore Salamata (Sali)</td><td>Tests et autres tâches du projet</td></tr>
+      </tbody>
+    </table>
+    <div class="note"><strong>Collaboration :</strong> ces rôles indiquent les responsabilités principales, pas des limites exclusives. Les quatre membres ont travaillé dans chacune des quatre parties, partagé les changements avec Git et tenu des réunions pour certaines décisions.</div>
+    <h3>Risques et jalons de sortie</h3>
+    <ul>
+      <li>Concurrence stock/capacité : couvert par des mises à jour atomiques et tests d’intégration.</li>
+      <li>Réseau/API indisponible : états d’erreur et cache du menu ; valider l’URL de production au moment de la démo.</li>
+      <li>FCM : configuration de Firebase requise côté serveur et Android ; ne jamais versionner les clés.</li>
+      <li>Avant remise : joindre des captures réelles et la vidéo de démonstration ; vérifier le parcours FCM sur un appareil si cette fonctionnalité est exigée.</li>
+    </ul>
+    <div class="footer"><span>CampusEats · Document de conception</span><span class="page-no">08 / 08</span></div>
+  </section>
+</body>
+</html>

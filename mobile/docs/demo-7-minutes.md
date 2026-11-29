@@ -4,7 +4,7 @@
 
 - Deux téléphones ou appareils Android.
 - Un compte étudiant, un compte personnel et un compte administrateur.
-- L’API Render démarrée.
+- Vérifier l’API Render avec `https://campuseats-nkv4.onrender.com/health` juste avant la démo.
 - Un menu publié, un créneau disponible et au moins un plat.
 - Plan B : APK déjà installée, comptes locaux conservés, captures de secours.
 
@@ -59,6 +59,7 @@ Expliquer en une minute :
 - Gardes de route selon le rôle.
 - Erreurs 422 et 409 conservées jusqu’à l’interface.
 - Cache puis réseau pour le menu.
-- 51 tests Flutter et analyse sans erreur.
-- Limitation actuelle de l’APK : test réel sur téléphone à effectuer dès que
-  Firebase `google-services.json` est ajouté.
+- 63 tests Flutter et 18 tests API ; analyse Flutter sans erreur.
+- L’APK release a été installée et ouverte sur un téléphone Android 13.
+- Le parcours complet FCM reste à valider avec une configuration Firebase
+  sûre, sans ajouter de clés au dépôt.

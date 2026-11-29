@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:campus_eats_mobile/core/errors/failure.dart';
 import 'package:campus_eats_mobile/core/widgets/state_view.dart';

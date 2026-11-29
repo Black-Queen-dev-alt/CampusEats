@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:campus_eats_mobile/core/widgets/state_view.dart';
 
 /// Page temporaire d'un écran qui appartient à un autre lot.

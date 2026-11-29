@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:campus_eats_mobile/core/theme/app_spacing.dart';
 
 /// Champ de saisie avec libellé, icône, erreur serveur (422) et

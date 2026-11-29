@@ -20,14 +20,12 @@ class MockOrdersRepository implements OrdersRepository {
         status: OrderStatus.received,
         cancellationDeadline: DateTime.now().add(const Duration(hours: 2)),
       ),
-      Order(
+      const Order(
         id: 'order-1002',
         number: 'CE-1002',
         timeSlotId: 'slot-1230',
         timeSlotLabel: '12:30 - 13:00',
-        items: const [
-          OrderItem(name: 'Poulet yassa', quantity: 1, unitPrice: 3000),
-        ],
+        items: [OrderItem(name: 'Poulet yassa', quantity: 1, unitPrice: 3000)],
         total: 3000,
         status: OrderStatus.ready,
       ),
