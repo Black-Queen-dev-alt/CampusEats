@@ -31,6 +31,11 @@ jobs:
 
       - name: Run tests
         run: npm test
+        env:
+          NODE_ENV: test
+          MONGO_URI: mongodb://127.0.0.1:27017/campuseats-test
+          JWT_ACCESS_SECRET: github-actions-test-access-secret-not-for-production
+          JWT_REFRESH_SECRET: github-actions-test-refresh-secret-not-for-production
 
   mobile:
     runs-on: windows-latest
